@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Liga Navideña del Caos · Rosco, risas y traiciones</title>
+<meta name="description" content="Juego navideño gamificado para 6.º de Primaria: rosco relámpago, seis pruebas de risa, rosco final con cartas de caos y muerte súbita. Andalucía, 60-75 minutos.">
+<meta name="theme-color" content="#071624">
+<style>
+/* La Liga Navideña del Caos · estilos de la aplicación proyectable */
+:root{
+  --bg:#071624; --bg2:#0b2034; --card:#10283f; --card2:#153551; --card3:#1a4161;
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18);
+  --text:#f5f1e6; --muted:#a8bccf; --dim:#7f97ad;
+  --gold:#ffc857; --gold2:#ffdf8a; --red:#ff6b7a; --red2:#ff9aa4; --green:#4fe0a8; --green2:#9af0d0;
+  --blue:#7cc8ff; --purple:#c9b1ff; --orange:#ff9a55; --ink:#132033;
+  --shadow:0 18px 44px rgba(0,0,0,.30); --radius:22px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  color:var(--text); line-height:1.45;
+  background:
+    radial-gradient(1000px 520px at 8% -8%, rgba(255,200,87,.13), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(124,200,255,.10), transparent 60%),
+    radial-gradient(900px 600px at 50% 110%, rgba(79,224,168,.08), transparent 60%),
+    linear-gradient(160deg,var(--bg) 0%, var(--bg2) 100%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{margin:0 0 .45em; line-height:1.12}
+h1{font-family:Georgia,"Times New Roman",serif; font-weight:800; letter-spacing:-.02em}
+h2{font-family:Georgia,"Times New Roman",serif; font-weight:700}
+p{margin:.35em 0 .7em}
+a{color:var(--gold)}
+button{font-family:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:800;color:var(--gold)}
+.icon-btn{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:7px 10px;cursor:pointer;font-weight:700}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- barra superior ---------- */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:9px 20px;background:rgba(7,22,36,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:0 0 auto}
+.brand-tree{font-size:1.55rem;line-height:1}
+.brand-title{font-family:Georgia,serif;font-weight:800;font-size:1.02rem;color:var(--gold2);white-space:nowrap}
+.brand-sub{display:block;font-family:"Segoe UI",sans-serif;font-size:.68rem;color:var(--muted);letter-spacing:.02em;font-weight:600;margin-top:1px}
+.nav{display:flex;gap:6px;flex:1 1 auto;overflow-x:auto;padding:3px 2px;scrollbar-width:thin;justify-content:center}
+.nav-btn{background:transparent;border:1px solid transparent;color:var(--muted);border-radius:999px;padding:8px 12px;font-weight:800;font-size:.84rem;cursor:pointer;white-space:nowrap;transition:.15s}
+.nav-btn:hover{color:var(--text);border-color:var(--line2)}
+.nav-btn.active{background:var(--gold);color:var(--ink);box-shadow:0 4px 14px rgba(255,200,87,.25)}
+.top-actions{display:flex;gap:7px;align-items:center;flex:0 0 auto}
+.top-actions .icon-btn{font-size:.8rem;padding:8px 11px;white-space:nowrap}
+
+/* ---------- estructura ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:18px;padding:14px 22px 92px;max-width:1900px;margin:0 auto}
+body.score-hidden .layout{grid-template-columns:minmax(0,1fr)}
+body.score-hidden #scoreboard{display:none}
+main{min-width:0}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .22s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(165deg,rgba(21,53,81,.96),rgba(16,40,63,.96));border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card + .card{margin-top:16px}
+.card-soft{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card-soft + .card-soft{margin-top:10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.row.center{justify-content:center}
+.grow{flex:1 1 auto;min-width:0}
+.mt{margin-top:14px}.mt-s{margin-top:8px}.mb{margin-bottom:14px}
+
+/* ---------- botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:14px;padding:10px 16px;font-weight:800;font-size:.92rem;cursor:pointer;transition:transform .12s ease,filter .12s ease,background .12s ease;text-decoration:none;line-height:1.2;text-align:center}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible,.nav-btn:focus-visible,.letter:focus-visible,.icon-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none;filter:none}
+.btn-primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);box-shadow:0 8px 20px rgba(255,200,87,.22)}
+.btn-ghost{background:rgba(255,255,255,.04);border-color:var(--line2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.btn-ok{background:linear-gradient(180deg,#65efba,#3ed39a);color:#062a1d;box-shadow:0 8px 20px rgba(79,224,168,.2)}
+.btn-bad{background:linear-gradient(180deg,#ff8b97,#f25d6d);color:#33070d;box-shadow:0 8px 20px rgba(255,107,122,.2)}
+.btn-warn{background:linear-gradient(180deg,#ffc27e,#ff9a55);color:#321700}
+.btn-blue{background:linear-gradient(180deg,#a8dcff,#6ec0fb);color:#06243b}
+.btn-purple{background:linear-gradient(180deg,#d9c7ff,#b495ff);color:#1f0b45}
+.btn-xl{padding:15px 22px;font-size:1.06rem;border-radius:16px}
+.btn-sm{padding:7px 11px;font-size:.8rem;border-radius:11px}
+.btn-block{width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn{flex:1 1 170px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:.78rem;font-weight:700;color:var(--muted)}
+.chip.gold{color:var(--gold2);border-color:rgba(255,200,87,.35);background:rgba(255,200,87,.10)}
+.chip.red{color:var(--red2);border-color:rgba(255,107,122,.35);background:rgba(255,107,122,.10)}
+.chip.green{color:var(--green2);border-color:rgba(79,224,168,.35);background:rgba(79,224,168,.10)}
+.chip.blue{color:var(--blue);border-color:rgba(124,200,255,.35);background:rgba(124,200,255,.10)}
+.chip.purple{color:var(--purple);border-color:rgba(201,177,255,.35);background:rgba(201,177,255,.10)}
+
+/* ---------- inicio ---------- */
+.hero{position:relative;overflow:hidden;padding:34px 34px 30px;margin-bottom:16px;background:
+  radial-gradient(700px 300px at 88% 10%, rgba(255,200,87,.18), transparent 65%),
+  linear-gradient(150deg,#163c5a 0%,#0e2942 55%,#12253b 100%)}
+.hero:after{content:"❄";position:absolute;right:28px;bottom:-38px;font-size:12rem;line-height:1;color:rgba(255,255,255,.045);pointer-events:none}
+.hero .eyebrow{margin-bottom:8px}
+.hero h1{font-size:clamp(2.2rem,4.4vw,4.1rem);margin:0 0 4px;max-width:15ch;color:#fff7e8;text-shadow:0 4px 24px rgba(0,0,0,.25)}
+.hero .hero-sub{font-family:Georgia,serif;font-style:italic;font-size:clamp(1.15rem,2vw,1.7rem);color:var(--gold2);margin:0 0 14px}
+.hero p.lead{max-width:74ch;font-size:1.03rem;color:#dce8f1}
+.hero .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.hero .hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.phase-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.phase-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:20px;background:linear-gradient(165deg,rgba(29,72,105,.9),rgba(15,40,63,.95));border:1px solid var(--line);cursor:pointer;transition:.16s;text-align:left;color:var(--text)}
+.phase-card:hover{transform:translateY(-3px);border-color:rgba(255,200,87,.55);box-shadow:0 14px 26px rgba(0,0,0,.28)}
+.phase-card .pc-top{display:flex;justify-content:space-between;align-items:center}
+.phase-card .pc-num{font-size:.78rem;font-weight:900;letter-spacing:.1em;color:var(--gold)}
+.phase-card .pc-icon{font-size:1.7rem}
+.phase-card h3{font-family:"Segoe UI",sans-serif;font-size:1.04rem;margin:4px 0 0}
+.phase-card .pc-time{font-size:.78rem;font-weight:800;color:var(--blue)}
+.phase-card p{font-size:.84rem;color:var(--muted);margin:0}
+.phase-card .pc-go{margin-top:auto;padding-top:8px;font-weight:800;font-size:.82rem;color:var(--gold2)}
+.info-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+.andalucia-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.field label{display:block;font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.input,select.input{width:100%;background:#0b2034;border:1px solid var(--line2);border-radius:12px;color:var(--text);padding:10px 12px;font-size:.95rem;font-family:inherit}
+.input:focus{outline:2px solid var(--gold);border-color:transparent}
+select.input{cursor:pointer}
+kbd{background:rgba(255,255,255,.1);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:.8rem}
+
+/* ---------- cabecera de fase ---------- */
+.phase-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.phase-head h1{font-size:clamp(1.7rem,2.7vw,2.5rem);margin:0}
+.phase-head .sub{color:var(--muted);font-size:.92rem;margin-top:2px}
+.phase-grid-2{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}
+
+/* ---------- rosco ---------- */
+.rosco-card{padding:14px 16px 12px}
+.rosco{position:relative;width:min(100%,640px);aspect-ratio:1/1;margin:0 auto}
+.rosco-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:43%;min-height:43%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.09),rgba(7,22,36,.7));border:1px dashed rgba(255,255,255,.18);pointer-events:none}
+.rosco-center .rc-big{font-family:Georgia,serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:800;line-height:1;color:var(--gold2)}
+.rosco-center .rc-title{font-weight:800;font-size:clamp(.85rem,1.3vw,1.05rem);margin-top:6px}
+.rosco-center .rc-sub{font-size:.78rem;color:var(--muted);margin-top:2px;max-width:24ch}
+.rosco-center .rc-icon{font-size:1.7rem;line-height:1}
+.letter{position:absolute;width:clamp(40px,6.4vh,58px);height:clamp(40px,6.4vh,58px);transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,#204b6d,#14324d);color:#f6f2e8;font-weight:900;font-size:clamp(1rem,2.1vh,1.35rem);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(0,0,0,.25);transition:transform .12s ease,border-color .12s ease,filter .12s ease;padding:0}
+.letter:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.09);border-color:var(--gold);filter:brightness(1.12)}
+.letter:disabled{cursor:default}
+.letter.used{background:#0a1a2a;color:#526a80;border-color:rgba(255,255,255,.06);box-shadow:none;text-decoration:line-through;opacity:.7}
+.letter.letter-special{border-width:2px}
+.letter.sp-dorada{border-color:var(--gold);background:linear-gradient(180deg,#5b4a1e,#3b3215);color:#ffe6a6;box-shadow:0 0 0 3px rgba(255,200,87,.14),0 5px 14px rgba(0,0,0,.3)}
+.letter.sp-bomba{border-color:var(--red);background:linear-gradient(180deg,#5a2630,#3b1920);color:#ffd7dc;box-shadow:0 0 0 3px rgba(255,107,122,.13),0 5px 14px rgba(0,0,0,.3)}
+.letter.sp-carbon{border-color:#c8d2dc;background:linear-gradient(180deg,#2b3742,#1a232c);color:#e4edf5}
+.letter .sp-badge{position:absolute;top:-8px;right:-8px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;font-size:.9rem;line-height:1;background:#0b1b2b;border:1.5px solid var(--line2);border-radius:50%;box-shadow:0 3px 7px rgba(0,0,0,.4)}
+.letter.sp-dorada .sp-badge{border-color:var(--gold);background:#3b3215}
+.letter.sp-bomba .sp-badge{border-color:var(--red);background:#3b1920}
+.letter.sp-carbon .sp-badge{border-color:#c8d2dc;background:#1a232c}
+.letter.pickable{animation:pulseLetter 1.8s ease-in-out infinite}
+@keyframes pulseLetter{0%,100%{box-shadow:0 5px 12px rgba(0,0,0,.25)}50%{box-shadow:0 0 0 5px rgba(255,200,87,.12),0 5px 12px rgba(0,0,0,.25)}}
+.rosco-legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:7px}
+.order-strip{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+.order-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:700;color:var(--muted)}
+.order-pill.current{border-color:var(--gold);color:var(--gold2);background:rgba(255,200,87,.10)}
+.order-pill.done{opacity:.55;text-decoration:line-through}
+.order-pill .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* ---------- panel de pregunta ---------- */
+.q-card{min-height:0;display:flex;flex-direction:column;gap:10px}
+.turn-banner{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.team-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.turn-banner .tb-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:900;color:var(--muted)}
+.turn-banner .tb-name{font-weight:900;font-size:1.12rem}
+.q-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.q-text{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.22rem,2.05vw,1.72rem);line-height:1.36;color:#fff9ee;margin:2px 0 2px}
+.q-text.small-q{font-size:clamp(1.05rem,1.55vw,1.32rem)}
+.answer-box{border:1.5px dashed rgba(255,200,87,.55);background:rgba(255,200,87,.08);border-radius:16px;padding:12px 14px;font-size:1.12rem}
+.answer-box .ans-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:900;color:var(--gold);display:block;margin-bottom:2px}
+.answer-box .ans-word{font-weight:900;font-size:1.25rem;color:var(--gold2)}
+.hint-box{border:1px solid rgba(124,200,255,.35);background:rgba(124,200,255,.08);border-radius:14px;padding:10px 12px;font-size:.93rem;color:#d7efff}
+.hint-box b{color:var(--blue)}
+.msg-box{border-radius:16px;padding:13px 15px;font-weight:700;background:rgba(255,255,255,.055);border:1px solid var(--line2);font-size:1.02rem}
+.msg-box.ok{border-color:rgba(79,224,168,.45);background:rgba(79,224,168,.10);color:#d7fff1}
+.msg-box.bad{border-color:rgba(255,107,122,.45);background:rgba(255,107,122,.10);color:#ffe0e4}
+.msg-box.warn{border-color:rgba(255,154,85,.45);background:rgba(255,154,85,.10);color:#ffebd8}
+.msg-box small{display:block;font-weight:500;color:var(--muted);margin-top:4px}
+.divider{height:1px;background:var(--line);margin:2px 0}
+.center-note{text-align:center;color:var(--muted);font-size:.86rem}
+.pill-timer{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:14px;background:rgba(124,200,255,.10);border:1px solid rgba(124,200,255,.28);color:#d7efff;font-weight:800;font-size:.9rem}
+.points-big{font-family:Georgia,serif;font-weight:900;font-size:1.8rem;color:var(--gold2);line-height:1}
+.rebound-box{border:1px solid rgba(255,154,85,.45);background:rgba(255,154,85,.08);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.rebound-box .rb-title{font-weight:900;font-size:1.05rem;color:#ffe3c4}
+.mini-ranking{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mini-row{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.mini-row .pos{font-weight:900;color:var(--gold);min-width:22px}
+.mini-row .nm{font-weight:700;flex:1}
+.mini-row .pts{font-weight:900;color:var(--gold2)}
+.q-actions{margin-top:auto;display:flex;flex-direction:column;gap:9px}
+.note-list{margin:0;padding-left:18px;color:var(--muted);font-size:.9rem}
+.note-list li{margin:3px 0}
+.note-list b{color:var(--text)}
+.target-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+
+/* ---------- fase 2 ---------- */
+.f2-top{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-bottom:16px;align-items:start}
+.f2-timer-card{display:flex;flex-direction:column;gap:10px}
+.big-clock{font-family:Georgia,serif;font-size:2.3rem;font-weight:900;color:var(--gold2);line-height:1}
+.retos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:14px}
+.reto-card{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:linear-gradient(165deg,rgba(26,65,97,.9),rgba(14,38,60,.95));border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--text);transition:.16s}
+.reto-card:hover{transform:translateY(-2px);border-color:rgba(255,200,87,.5)}
+.reto-card .rt-top{display:flex;justify-content:space-between;align-items:center}
+.reto-card .rt-num{font-size:.74rem;font-weight:900;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.reto-card .rt-icon{font-size:1.6rem}
+.reto-card h3{font-family:"Segoe UI",sans-serif;font-size:1.02rem;margin:2px 0 0}
+.reto-card .rt-gancho{font-size:.84rem;color:var(--muted);font-style:italic}
+.reto-card .rt-meta{margin-top:auto;padding-top:8px;font-size:.76rem;color:var(--blue);font-weight:700}
+.rotation-wrap{overflow-x:auto;margin-top:10px}
+.table{width:100%;border-collapse:collapse;font-size:.86rem}
+.table th,.table td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:900}
+.table tr:last-child td{border-bottom:none}
+.table tr.current td{background:rgba(255,200,87,.08);color:var(--gold2);font-weight:700}
+.table td.num,.table th.num{text-align:right;white-space:nowrap}
+.f2-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.f2-score-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.f2-score-row .nm{flex:1;font-weight:700;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2-score-row input{width:68px;background:#0b2034;border:1px solid var(--line2);border-radius:9px;color:var(--text);padding:6px 7px;font-weight:800;text-align:center;font-family:inherit}
+.timer-presets{display:flex;flex-wrap:wrap;gap:7px}
+
+/* ---------- fase 4 ---------- */
+.final-steps{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.step-pill{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:800;font-size:.8rem;color:var(--muted)}
+.step-pill.active{background:var(--gold);color:var(--ink);border-color:transparent}
+.step-pill.done{border-color:rgba(79,224,168,.45);color:var(--green2)}
+.sequence{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.seq-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:104px;padding:14px 10px;border-radius:18px;background:linear-gradient(165deg,#1e4b6d,#12314b);border:1px solid var(--line2);box-shadow:0 8px 18px rgba(0,0,0,.22)}
+.seq-tile .em{font-size:2rem;line-height:1}
+.seq-tile .wd{font-weight:800;font-size:.82rem;color:var(--gold2);text-align:center}
+.sequence.hidden-seq{display:none}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.option{border-radius:16px;border:1.5px solid var(--line2);background:rgba(255,255,255,.045);padding:13px 14px;display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+.option .opt-letter{font-family:Georgia,serif;font-size:1.45rem;font-weight:900;color:var(--gold2);line-height:1}
+.option.correct{border-color:var(--green);background:rgba(79,224,168,.13);box-shadow:0 0 0 3px rgba(79,224,168,.12)}
+.option.correct .opt-letter{color:var(--green2)}
+.award-grid{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.award-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.award-row .nm{flex:1;font-weight:700;font-size:.9rem}
+.uva-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.uva-boxes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin:10px 0}
+.uva-box{height:58px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(255,255,255,.035);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:900;font-size:1.15rem;color:var(--dim)}
+.uva-box.filled{background:radial-gradient(circle at 35% 30%,#a66be0,#5d2d94);border-color:#d5b3ff;color:#fff;box-shadow:0 6px 14px rgba(93,45,148,.35);animation:pop .18s ease}
+@keyframes pop{from{transform:scale(.82)}to{transform:scale(1)}}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:14px 0 6px}
+.podium-card{padding:16px;border-radius:20px;text-align:center;background:linear-gradient(180deg,rgba(255,200,87,.16),rgba(255,255,255,.04));border:1px solid var(--line2)}
+.podium-card.p1{background:linear-gradient(180deg,rgba(255,200,87,.32),rgba(255,200,87,.08));border-color:rgba(255,200,87,.6);transform:translateY(-8px)}
+.podium-card.p2{background:linear-gradient(180deg,rgba(200,215,230,.2),rgba(255,255,255,.04))}
+.podium-card.p3{background:linear-gradient(180deg,rgba(255,154,85,.2),rgba(255,255,255,.04))}
+.podium-card .medal{font-size:2rem;line-height:1}
+.podium-card .p-name{font-weight:900;font-size:1.02rem;margin:4px 0 2px}
+.podium-card .p-score{font-family:Georgia,serif;font-size:1.6rem;font-weight:900;color:var(--gold2)}
+.podium-card .p-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;font-weight:900;color:var(--muted)}
+.winner-box{border:1px solid rgba(255,200,87,.5);background:radial-gradient(500px 180px at 50% 0%,rgba(255,200,87,.2),rgba(255,200,87,.05));border-radius:20px;padding:20px;text-align:center;margin-top:12px}
+.winner-box h2{font-size:clamp(1.6rem,3vw,2.4rem);margin:2px 0 4px;color:var(--gold2)}
+details.fold{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);padding:10px 12px;margin-top:9px}
+details.fold summary{cursor:pointer;font-weight:800}
+details.fold[open] summary{margin-bottom:8px;color:var(--gold2)}
+
+/* ---------- marcador lateral ---------- */
+.scoreboard{position:sticky;top:76px;align-self:start;background:linear-gradient(170deg,rgba(19,49,76,.97),rgba(10,29,47,.97));border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);max-height:calc(100vh - 98px);overflow:auto}
+.score-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.score-head h2{font-family:"Segoe UI",sans-serif;font-size:1rem;margin:0}
+.score-list{display:flex;flex-direction:column;gap:8px}
+.score-team{position:relative;border-radius:15px;padding:9px 10px 8px 13px;background:rgba(255,255,255,.045);border:1px solid var(--line);overflow:hidden}
+.score-team:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tc,var(--gold))}
+.score-team.leader{border-color:rgba(255,200,87,.45);background:rgba(255,200,87,.075)}
+.score-team .st-top{display:flex;align-items:center;gap:7px}
+.score-team .st-pos{font-size:.72rem;font-weight:900;color:var(--gold);min-width:15px}
+.score-team .st-name{font-weight:800;font-size:.88rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score-team .st-total{font-family:Georgia,serif;font-size:1.26rem;font-weight:900;color:var(--gold2);white-space:nowrap}
+.score-team .st-break{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 5px 22px}
+.score-team .st-break span{font-size:.67rem;font-weight:700;color:var(--muted);background:rgba(255,255,255,.055);border-radius:7px;padding:2px 5px}
+.score-team .st-break span.has{color:var(--green2)}
+.score-team .st-adj{display:flex;gap:5px;justify-content:flex-end;margin-left:auto}
+.score-team .st-adj button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:2px 7px;font-size:.72rem;font-weight:800;cursor:pointer}
+.score-team .st-adj button:hover{color:var(--gold);border-color:var(--gold)}
+.score-foot{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.score-tip{font-size:.74rem;color:var(--dim);line-height:1.35}
+
+/* ---------- cronómetro flotante ---------- */
+.timer-widget{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 18px;border-radius:20px;background:rgba(7,22,36,.97);border:2px solid var(--gold);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.timer-widget .tw-label{font-size:.74rem;font-weight:900;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);max-width:26ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer-widget .tw-time{font-family:Georgia,serif;font-size:2rem;font-weight:900;color:var(--gold2);line-height:1;min-width:88px;text-align:center;font-variant-numeric:tabular-nums}
+.timer-widget.urgent{border-color:var(--red);animation:urgentPulse .6s ease-in-out infinite alternate}
+.timer-widget.urgent .tw-time{color:var(--red2)}
+@keyframes urgentPulse{from{box-shadow:0 0 0 0 rgba(255,107,122,.0),0 16px 40px rgba(0,0,0,.5)}to{box-shadow:0 0 0 8px rgba(255,107,122,.16),0 16px 40px rgba(0,0,0,.5)}}
+.timer-widget .tw-btns{display:flex;gap:5px}
+.timer-widget .tw-btns button{background:rgba(255,255,255,.08);border:1px solid var(--line2);color:var(--text);border-radius:11px;width:36px;height:36px;font-size:1rem;cursor:pointer;font-weight:800}
+.timer-widget .tw-btns button:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- modal / toast ---------- */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(2,9,16,.72);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-card{width:min(720px,100%);max-height:88vh;overflow:auto;background:linear-gradient(165deg,#173b59,#0d253b);border:1px solid var(--line2);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55);padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.modal-head h3{font-family:Georgia,serif;font-size:1.45rem;margin:0;color:var(--gold2)}
+.modal-body{font-size:.96rem;color:#e7eef5}
+.modal-body h4{font-family:"Segoe UI",sans-serif;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin:14px 0 5px}
+.modal-body ol,.modal-body ul{padding-left:20px;margin:5px 0 8px}
+.modal-body li{margin:4px 0}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+#toast{position:fixed;top:72px;left:50%;transform:translate(-50%,-12px);z-index:120;background:var(--gold);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- docente ---------- */
+.doc-table-wrap{overflow-x:auto;margin-top:8px}
+.doc-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.doc-table th,.doc-table td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.doc-table th{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em}
+.doc-table td:first-child{font-weight:900;color:var(--gold2);white-space:nowrap}
+.file-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.file-link{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:700;font-size:.88rem}
+.file-link:hover{border-color:var(--gold);color:var(--gold2)}
+.file-link span{font-size:1.15rem}
+
+/* ---------- responsive ---------- */
+@media (max-height:840px) and (min-width:1041px){
+  .layout{padding-top:8px;padding-bottom:78px}
+  .phase-head{margin-bottom:6px}
+  .phase-head h1{font-size:1.7rem}
+  .phase-head .sub{font-size:.82rem}
+  .card{padding:15px}
+  .rosco-card{padding:8px 14px 8px}
+  .rosco{width:min(100%,500px)}
+  .rosco-card .rosco-legend{display:none}
+  .order-strip{margin-top:4px;padding-top:6px}
+  .q-card{gap:8px}
+  .q-text{font-size:clamp(1.08rem,1.75vw,1.42rem);line-height:1.3}
+  .q-text.small-q{font-size:clamp(1rem,1.45vw,1.18rem)}
+  .btn{padding:8px 13px;font-size:.88rem}
+  .btn-xl{padding:11px 16px;font-size:.98rem}
+  .btn-sm{padding:6px 10px;font-size:.78rem}
+  .turn-banner{padding:8px 11px}
+  .hint-box{padding:8px 11px;font-size:.88rem}
+  .rosco-legend .chip{font-size:.72rem;padding:4px 8px}
+  .order-pill{font-size:.74rem;padding:4px 8px}
+  .retos-grid{margin-top:8px}
+  .f2-top{margin-bottom:10px}
+  .scoreboard{top:70px;max-height:calc(100vh - 84px)}
+}
+@media (max-width:1280px){
+  .layout{grid-template-columns:minmax(0,1fr) 282px;gap:14px;padding:12px 16px 88px}
+  .brand-sub{display:none}
+  .brand-title{font-size:.92rem}
+  .nav-btn{padding:7px 10px;font-size:.8rem}
+  .phase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .retos-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1040px){
+  .layout{grid-template-columns:minmax(0,1fr);padding-bottom:120px}
+  .scoreboard{position:static;max-height:none;order:2}
+  body:not(.score-hidden) .layout{grid-template-columns:minmax(0,1fr)}
+  .phase-grid-2,.f2-top,.info-grid{grid-template-columns:minmax(0,1fr)}
+  .rosco{width:min(100%,560px)}
+  .nav{justify-content:flex-start}
+  .brand-title{display:none}
+}
+@media (max-width:720px){
+  .topbar{padding:8px 10px;gap:8px}
+  .top-actions .icon-btn span.lbl{display:none}
+  .layout{padding:10px 10px 120px}
+  .card{padding:15px;border-radius:18px}
+  .hero{padding:22px 18px}
+  .phase-grid,.retos-grid,.f2-scores,.options,.podium{grid-template-columns:minmax(0,1fr)}
+  .podium-card.p1{transform:none}
+  .setup-grid,.target-grid,.file-list{grid-template-columns:minmax(0,1fr)}
+  .rosco{width:100%;aspect-ratio:auto;display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  .rosco-center{position:static;transform:none;width:100%;min-height:0;border-radius:16px;padding:10px;order:-1;margin-bottom:4px}
+  .letter{position:static!important;transform:none!important;width:42px;height:42px;font-size:1rem}
+  .letter:hover:not(:disabled){transform:scale(1.06)!important}
+  .uva-boxes{grid-template-columns:repeat(6,1fr)}
+  .uva-box{height:46px}
+  .timer-widget{left:10px;right:10px;bottom:10px;transform:none;justify-content:space-between;padding:8px 10px 8px 14px}
+  .timer-widget .tw-time{font-size:1.6rem;min-width:70px}
+  .timer-widget .tw-label{max-width:15ch}
+  .sequence{gap:6px}
+  .seq-tile{min-width:86px;padding:9px 7px}
+}
+@media print{
+  .topbar,.scoreboard,.timer-widget,#toast,.modal{display:none!important}
+  body{background:#fff;color:#000}
+  .layout{display:block;padding:0}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-tree" aria-hidden="true">🎄</span>
+    <div>
+      <div class="brand-title">La Liga Navideña del Caos</div>
+      <span class="brand-sub">Rosco, risas y traiciones · 6.º de Primaria</span>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Fases del juego">
+    <button type="button" class="nav-btn" data-view="inicio">Inicio</button>
+    <button type="button" class="nav-btn" data-view="fase1">1 · Rosco</button>
+    <button type="button" class="nav-btn" data-view="fase2">2 · Risas</button>
+    <button type="button" class="nav-btn" data-view="fase3">3 · Sabotaje</button>
+    <button type="button" class="nav-btn" data-view="fase4">4 · Final</button>
+    <button type="button" class="nav-btn" data-view="docente">Docente</button>
+  </nav>
+  <div class="top-actions">
+    <button type="button" class="icon-btn" id="btnScoreToggle" title="Ocultar o mostrar el marcador">🏆 <span class="lbl">Ocultar marcador</span></button>
+    <button type="button" class="icon-btn" id="btnFullscreen" title="Pantalla completa (F11)">⛶ <span class="lbl">Pantalla completa</span></button>
+  </div>
+</header>
+
+<div class="layout">
+  <main id="main">
+    <section class="view" id="view-inicio"></section>
+    <section class="view" id="view-fase1"></section>
+    <section class="view" id="view-fase2"></section>
+    <section class="view" id="view-fase3"></section>
+    <section class="view" id="view-fase4"></section>
+    <section class="view" id="view-docente"></section>
+  </main>
+  <aside id="scoreboard" class="scoreboard" aria-label="Marcador de equipos"></aside>
+</div>
+
+<div id="timerWidget" class="timer-widget hidden" role="timer">
+  <div class="tw-label" id="twLabel">Cronómetro</div>
+  <div class="tw-time" id="twTime">0:00</div>
+  <div class="tw-btns">
+    <button type="button" id="twPause" title="Pausar o continuar" aria-label="Pausar o continuar">⏸</button>
+    <button type="button" id="twReset" title="Reiniciar cronómetro" aria-label="Reiniciar cronómetro">↺</button>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Cerrar ventana">✕</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+    <div id="modalActions" class="modal-actions"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.LIGA_DATA = {"titulo":"La Liga Navideña del Caos","subtitulo":"Rosco, risas y traiciones","presentacion":"La oficina de Papá Noel y de los Reyes Magos está patas arriba: los villancicos se desafinan, los mantecados de Estepa desaparecen y las zambombas no dejan dormir a nadie. Para salvar la Navidad, el alumnado de 6.º de Primaria se organiza en brigadas navideñas y supera cuatro fases que cambian de ritmo: un rosco relámpago, un circuito de pruebas de risa, un rosco final con cartas de caos y una muerte súbita de tres campanadas. Ganar importa, pero se gana con ingenio, con equipo y con respeto. Las «traiciones» del título son sabotajes de papel: dentro del juego se puede bloquear, robar o doblar; fuera del juego, nadie se ríe de nadie.","equiposEjemplo":["Renos de Estepa","Zambomba Team","Duendes del Sur","Estrella de Sevilla","Turrón Relámpago","Carbón Club"],"reglas":[["Jugamos en equipo","Primero se escucha a todos; después se decide. La respuesta la dice el portavoz, no quien grite más fuerte.","🤝"],["Respeto siempre","Nos reímos con los demás, nunca de los demás. No valen apodos, gestos feos, imitaciones ofensivas ni burlas por fallar.","❤️"],["Turnos de palabra","Se pide la palabra levantando la mano. En el rebote solo puede responder el equipo al que le toca; los demás ayudan en silencio.","✋"],["Modo ruido","Nivel 0: silencio total. Nivel 1: susurro. Nivel 2: voz de equipo. Nivel 3: fiesta, solo si el docente dice «¡Navidad!». Cuando suena la campana, todos paran, miran y escuchan.","🔊"],["El tiempo manda","Cuando el cronómetro llega a 0, se acabó. Se puede pasar antes de que termine el tiempo, pero no responder después.","⏳"],["Se puede fallar","Fallar o pasar no te elimina. La pregunta puede ir al rebote y tu equipo sigue jugando. Cuidado solo con la letra bomba y con «Doble Navidad»: ahí sí hay puntos negativos.","🔁"],["Sin trampas","No se usan móviles, Internet ni hojas con respuestas. Si un equipo copia o sopla a otro, la respuesta se anula. El docente tiene la última palabra.","🚫"],["Todos dentro","En las pruebas de risa participa todo el equipo, cada uno a su manera. Si alguien no quiere actuar, puede hacer un papel de apoyo que cuenta como participación completa.","🌟"],["Cuidamos el material","Las cartas, los pañuelos y los lápices se usan con cuidado y se recogen al terminar. El equipo que deja su estación ordenada se lleva una sonrisa del docente (y un aplauso).","🧹"],["Al final, aplauso","Se aplaude al equipo ganador, al segundo y al que mejor ha jugado en equipo. Ganar no da derecho a presumir; perder no da derecho a enfadarse.","👏"]],"niveles":[["0","Silencio","Cuando el docente explica, lee una pregunta o se abre un rebote."],["1","Susurro","Para hablar con el equipo en las estaciones y en los rebotes."],["2","Voz de equipo","Para hablar dentro del equipo durante las pruebas de risa."],["3","¡Navidad!","Solo para celebraciones breves que autoriza el docente."]],"roles":[["Portavoz","Es la voz del equipo ante el docente. Da la respuesta final cuando el equipo ya ha escuchado a todos. En el rebote, habla solo si le toca al equipo.","🗣️"],["Cronista","Controla el tiempo, lee las instrucciones en voz baja, escribe en la hoja de ruta y comprueba que la respuesta cumple lo que pide la pregunta.","⏱️"],["Estratega","Elige la letra, decide si se pasa o se arriesga, guarda las cartas de caos y propone cuándo usar cada comodín. Decide con el equipo, no solo.","🧠"],["Animador/a","Da ánimo, celebra los aciertos sin burlas, ayuda a que todo el mundo participe y vigila el volumen del equipo.","📣"],["Copiloto (5.º miembro)","Lee las tarjetas de las estaciones, comprueba la respuesta antes de que la diga el portavoz y sustituye a quien lo necesite.","🧭"],["Guardián/a de la paz (6.º miembro)","Cuida los turnos de palabra, recuerda las normas de respeto y pide ayuda al docente si el equipo se atasca. En equipos de 5 puede asumir estas funciones el Animador/a.","🕊️"]],"letras":[{"letra":"A","a":"Empieza por A. Periodo de cuatro semanas antes de Navidad en el que muchas familias preparan el belén y encienden velas.","ra":"Adviento","b":"Empieza por A. Arbusto de hojas verdes y espinosas con bayas rojas que se usa para decorar en Navidad; en inglés se llama holly.","rb":"Acebo","pb":"Es una planta de adorno navideño; sus bayas rojas llaman mucho la atención."},{"letra":"B","a":"Empieza por B. Montaje con figuritas que representa el nacimiento de Jesús en Navidad; también se llama nacimiento.","ra":"Belén","b":"Empieza por B. Dulce alargado de caramelo con rayas rojas y blancas que se usa para decorar el árbol.","rb":"Bastón de caramelo","pb":"Es un dulce con forma de bastón; se cuelga del árbol."},{"letra":"C","a":"Empieza por C. Trozo de carbón dulce o de leña que, según la tradición, reciben los niños y niñas que se han portado mal.","ra":"Carbón","b":"Empieza por C. Instrumento de metal que suena en las iglesias y anuncia la Navidad; aparece en el villancico «Campana sobre campana».","rb":"Campana","pb":"Suena en las iglesias y en el villancico «Campana sobre...»."},{"letra":"D","a":"Empieza por D. Último mes del año, en el que se celebra la Navidad.","ra":"Diciembre","b":"Empieza por D. Personaje pequeño y saltarín, ayudante de Papá Noel en el taller de juguetes.","rb":"Duende","pb":"Es un personaje fantástico; trabaja en el taller de Papá Noel."},{"letra":"E","a":"Empieza por E. Adorno que se coloca en la punta del árbol de Navidad y que en el belén guió a los Reyes Magos.","ra":"Estrella","b":"Empieza por E. Papel de colores con el que se cubren los regalos para que nadie vea lo que hay dentro.","rb":"Envoltorio","pb":"Es el papel exterior del regalo; también se llama así el conjunto de papel y lazo."},{"letra":"F","a":"Empieza por F. Expresión que se dice el 25 de diciembre para desear alegría y buenos momentos.","ra":"Feliz Navidad","b":"Empieza por F. Planta de hojas rojas o blancas que se regala en Navidad y también se llama «flor de Pascua».","rb":"Flor de Pascua","pb":"Es una planta de interior muy típica en Navidad; tiene brácteas rojas o blancas."},{"letra":"G","a":"Empieza por G. Prenda de tela o de papel que se pone en la cabeza Papá Noel.","ra":"Gorro","b":"Empieza por G. Cadeneta de papel, espumillón o luces que se cuelga para decorar paredes y árboles.","rb":"Guirnalda","pb":"Es un adorno largo y flexible que se cuelga formando ondas."},{"letra":"H","a":"Empieza por H. Agua congelada que cubre los charcos y los cristales en invierno.","ra":"Hielo","b":"Empieza por H. Electrodoméstico en el que se hornean los mantecados y polvorones de Estepa.","rb":"Horno","pb":"Está en la cocina; allí se cuecen los dulces."},{"letra":"I","a":"Empieza por I. Estación del año que comienza el 21 de diciembre y en la que se celebra la Navidad.","ra":"Invierno","b":"Empieza por I. Edificio donde se celebra la Misa del Gallo la Nochebuena.","rb":"Iglesia","pb":"Es un edificio religioso; en él se celebra la Misa del Gallo."},{"letra":"J","a":"Empieza por J. Niño que nació en el portal de Belén; su nombre empieza por J.","ra":"Jesús","b":"Empieza por J. Objeto con el que se entretienen y se divierten los niños y niñas; también se llama regalo.","rb":"Juguete","pb":"Es un regalo pensado para jugar."},{"letra":"K","a":"Empieza por K. Unidad de masa equivalente a 1.000 gramos con la que se suelen vender los mantecados de Estepa: un... de mantecados.","ra":"Kilo","b":"Empieza por K. Actividad en la que se canta una canción siguiendo la letra en una pantalla; en clase la usamos para cantar villancicos.","rb":"Karaoke","pb":"Se canta mirando una pantalla; a veces hay un micrófono."},{"letra":"L","a":"Empieza por L. Adornos de colores que se encienden en el árbol y en las calles en Navidad.","ra":"Luces","b":"Empieza por L. Juego de azar muy popular que se celebra el 22 de diciembre y cuyo premio principal se conoce como «El Gordo».","rb":"Lotería","pb":"Se juega el 22 de diciembre; el premio principal es «El Gordo»."},{"letra":"M","a":"Empieza por M. Dulce redondo típico de Estepa (Sevilla), elaborado con manteca de cerdo, harina, azúcar y almendra.","ra":"Mantecado","b":"Empieza por M. Rama con hojas verdes y frutos blancos que se cuelga en las puertas en Navidad y, según la tradición, da buena suerte.","rb":"Muérdago","pb":"Es una planta con frutos blancos; se cuelga en las puertas."},{"letra":"N","a":"Empieza por N. Fiesta cristiana que se celebra el 25 de diciembre.","ra":"Navidad","b":"Empieza por N. Última noche del año, 31 de diciembre, en la que se toman las doce uvas.","rb":"Nochevieja","pb":"Es la noche del 31 de diciembre; se despiden doce campanadas."},{"letra":"Ñ","a":"Empieza por... ¡cuidado! ¿Cómo se llama la letra que aparece en AÑO, NIÑO y ESPAÑA, y que no existe en el abecedario inglés?","ra":"Ñ","b":"Contiene la Ñ (no hace falta que empiece por ella). ¿Cómo se llama la figura que se hace con nieve y que lleva una zanahoria por nariz?","rb":"Muñeco de nieve","pb":"Es una figura típica del invierno; lleva bufanda, sombrero y zanahoria.","especial":"coincide"},{"letra":"O","a":"Empieza por O. Metal amarillo y brillante que, según la tradición, trajeron los Reyes Magos al Niño Jesús.","ra":"Oro","b":"Empieza por O. Animal del belén que acompaña a los pastores y hace «beee».","rb":"Oveja","pb":"Es un animal del belén; su lana se usa para hacer prendas."},{"letra":"P","a":"Empieza por P. Dulce redondo y blanco, típico de Estepa, que se deshace en la boca y suele envolverse en papel de celofán.","ra":"Polvorón","b":"Empieza por P. Niño ayudante de los Reyes Magos que reparte regalos o caramelos desde la cabalgata.","rb":"Paje","pb":"Va en la cabalgata acompañando a los Reyes Magos."},{"letra":"Q","a":"Empieza por Q. Ángel pequeño, de aspecto infantil y con alas, que suele adornar los belenes y los árboles.","ra":"Querubín","b":"Empieza por Q. Alimento elaborado con leche curada que puede formar parte de una tabla de Navidad.","rb":"Queso","pb":"Se elabora con leche; puede ser curado o fresco."},{"letra":"R","a":"Empieza por R. Animal que tira del trineo de Papá Noel.","ra":"Reno","b":"Empieza por R. Dulce en forma de corona o anillo que se come el 6 de enero y esconde un haba y una figurita.","rb":"Roscón de Reyes","pb":"Es un dulce con forma de corona; dentro lleva sorpresas."},{"letra":"S","a":"Empieza por S. Nombre de Papá Noel en inglés, formado por dos palabras.","ra":"Santa Claus","b":"Empieza por S. Conjunto de conversación y comida que se alarga después del almuerzo de Navidad; en Andalucía puede durar toda la tarde.","rb":"Sobremesa","pb":"Es lo que queda en la mesa después de comer, mientras se charla."},{"letra":"T","a":"Empieza por T. Dulce navideño elaborado con almendra y miel, típico de Jijona y Alicante.","ra":"Turrón","b":"Empieza por T. Vehículo con patines que usan Papá Noel y los Reyes Magos para viajar por el cielo.","rb":"Trineo","pb":"Tiene patines en vez de ruedas; lo tiran los renos."},{"letra":"U","a":"Empieza por U. Fruta pequeña y verde o morada que se toma en Nochevieja: las doce...","ra":"Uvas","b":"Empieza por U. Valor que hace que las familias se junten y se apoyen en Navidad; también significa «juntar».","rb":"Unión","pb":"Es un valor navideño; estar juntos y ayudarse."},{"letra":"V","a":"Empieza por V. Canción popular típica de la Navidad que se canta en familia, en las calles o por zambomba.","ra":"Villancico","b":"Empieza por V. Cera con mecha que se enciende en las iglesias y en las casas durante el Adviento y la Navidad.","rb":"Vela","pb":"Se enciende y da luz; está hecha de cera."},{"letra":"W","a":"Empieza por W. Palabra de origen inglés que nombra la conexión inalámbrica a Internet; a veces se pide como regalo tecnológico.","ra":"Wifi","b":"Empieza por W. Palabra inglesa que nombra una página de Internet: la... web.","rb":"Web","pb":"Se usa para visitar páginas de Internet."},{"letra":"X","a":"Empieza por X. Instrumento musical de percusión formado por láminas de madera o metal que se golpean con baquetas.","ra":"Xilófono","b":"Empieza por X. Abreviatura inglesa de Christmas que se escribe con una X y una s: X...","rb":"Xmas","pb":"Se usa en tarjetas navideñas escritas en inglés."},{"letra":"Y","a":"Empieza por Y. Juguete formado por un disco que sube y baja por una cuerda.","ra":"Yoyó","b":"Empieza por Y. Parte amarilla del huevo con la que se hacen muchos dulces navideños, como el turrón de yema.","rb":"Yema","pb":"Es la parte amarilla del huevo."},{"letra":"Z","a":"Empieza por Z. Instrumento típico de la Navidad andaluza: un tambor o vasija con una varilla que se frota para hacer un sonido grave y ronco; también da nombre a las fiestas de Jerez.","ra":"Zambomba","b":"Empieza por Z. Verdura naranja que, según la tradición, dejan los niños y niñas a los renos la noche de Reyes.","rb":"Zanahoria","pb":"Es una verdura naranja; le encanta a los renos."}],"especiales":{"dorada":"M","bomba":"B","carbon":"Z"},"cambio":[{"id":"C1","q":"Una caja de polvorones de Estepa trae 12 piezas. El equipo se come la mitad y regala 2 al profe. ¿Cuántos polvorones quedan?","r":"4","pista":"Es una operación sencilla: primero divide entre 2 y después resta 2."},{"id":"C2","q":"¿En qué provincia andaluza está Estepa, la localidad famosa por sus mantecados y polvorones?","r":"Sevilla","pista":"Es una provincia andaluza cuya capital también se llama Sevilla."},{"id":"C3","q":"¿Qué día se celebra la Cabalgata de Reyes Magos en la mayoría de las ciudades andaluzas?","r":"El 5 de enero","pista":"Es el día anterior al 6 de enero."},{"id":"C4","q":"¿Cómo se llama el día 28 de diciembre, en el que se gastan bromas inocentes?","r":"Día de los Santos Inocentes","pista":"Se celebra justo después de Navidad, antes de Nochevieja."},{"id":"C5","q":"Acertijo: tengo agujas y no sé coser, tengo luces y no sé ver; en Navidad me pongo en el salón. ¿Quién soy?","r":"El árbol de Navidad","pista":"Es un adorno grande, con luces y bolas, que se coloca en el salón."},{"id":"C6","q":"¿Cómo se llama el plato andaluz hecho con pan, aceite, ajo y otros ingredientes que muchas familias comen en Navidad, a veces acompañado de uvas o granada?","r":"Migas","pista":"Es un plato de cuchara que se hace con pan; su nombre empieza por M."}],"retos":[{"n":1,"nombre":"Mímica de villancicos","icono":"🎭","gancho":"¡Que el cuerpo cante!","materiales":"6 tarjetas de villancicos (set A), cronómetro.","tiempo":"2 rondas de 45 s + 30 s para organizarse (máx. 2 min; la estación dura 3 min).","pasos":["Repartid papeles. En la ronda 1, 2 actores o actrices hacen la mímica y el resto son adivinadores. Si sois 6, añadid un director o directora de ritmo que marca el compás con palmas. El cronista lleva el tiempo.","Un actor coge una tarjeta sin que la vean los adivinadores. El portavoz comprueba que nadie la ha visto.","¡A escena! Tenéis 45 segundos para que los adivinadores descubran el villancico solo con mímica. Prohibido hablar, cantar, tararear, decir letras o señalar textos. Se pueden imitar personajes, animales, acciones, ritmos...","Los adivinadores dicen respuestas en voz alta y el portavoz da la respuesta final antes de que suene la campana.","Ronda 2: cambiad de actores y de tarjeta. Otra vez 45 segundos. Todos los miembros deben tener un papel activo (actor, adivinador o director de ritmo)."],"roles":"Con 4 miembros: 2 actores y 2 adivinadores en la ronda 1; en la ronda 2 se intercambian los papeles. Con 5-6: 2-3 actores por ronda, 2-3 adivinadores y un cronista o director de ritmo que también adivina.","puntuacion":[["Villancico acertado en la ronda 1",15],["Villancico acertado en la ronda 2",15],["Todos los miembros participan con un papel activo",10],["Se respetan las reglas de la mímica y el tiempo (sin palabras ni sonidos con la boca)",5],["Escucha y ánimo: se puede reír, pero no interrumpir ni burlarse",5]],"regla_oro":"Reímos con el equipo, nunca de un compañero. Si alguien no quiere salir a actuar, el equipo le da un papel de apoyo que cuenta igual.","adaptacion":"Mímica sentado o con una sola mano; el adivinador puede susurrar al portavoz; el director de ritmo puede dar pistas con palmadas.","tarjetas_titulo":"Villancicos (set A)","tarjetas":["Los peces en el río","Campana sobre campana","Noche de paz","Rodolfo el reno","Ya vienen los Reyes Magos","La Marimorena"]},{"n":2,"nombre":"Tarareo desafinado","icono":"🎵","gancho":"¡Prohibido cantar bonito!","materiales":"6 tarjetas de villancicos (set B), cronómetro.","tiempo":"2 rondas de 20 s + 30 s para organizarse (máx. 1 min 45 s; la estación dura 3 min).","pasos":["Formad el «coro desafinado». Elegid 2 solistas distintos (uno por ronda); el resto adivina y el cronista controla el tiempo.","El solista coge una tarjeta y tararea la melodía con la boca cerrada («mmm») durante 20 segundos. Puede desafinar todo lo que quiera; no puede decir la letra ni sílabas.","Los adivinadores pueden decir respuestas y el portavoz da la respuesta final. Si acertáis, +15. Si os atascáis, el solista puede marcar el ritmo con palmas, sin letra, mientras el tiempo sigue corriendo.","Ronda 2 con otro solista y otra tarjeta. Todos deben participar (solistas, adivinadores y cronista)."],"roles":"Con 4 miembros: 2 solistas (uno por ronda) y 2 adivinadores que se intercambian. Con 5-6: 2 solistas, 2-3 adivinadores, un cronista y un director de ritmo opcional.","puntuacion":[["Villancico acertado en la ronda 1",15],["Villancico acertado en la ronda 2",15],["Todos los miembros participan con un papel activo",10],["Se respeta el tiempo y no se dice la letra",5],["Escucha y buen humor: se puede desafinar, no burlarse",5]],"regla_oro":"Desafinar es parte del juego. Nadie se ríe de la voz de nadie; se ríe con la canción.","adaptacion":"Tararear muy bajito, sentado o solo con palmas; el equipo puede pedir que se tararee dos veces la primera frase.","tarjetas_titulo":"Villancicos (set B)","tarjetas":["Hacia Belén va una burra","El tamborilero","Blanca Navidad","Dime niño, ¿de quién eres?","Los campanilleros","Feliz Navidad"]},{"n":3,"nombre":"Dibujo a ciegas","icono":"✏️","gancho":"¡Confía en tu guía!","materiales":"6 tarjetas de dibujo, papel o mini pizarra, lápiz o rotulador, pañuelo o bufanda para tapar los ojos, cronómetro.","tiempo":"Ronda 1 de 50 s + ronda 2 de 40 s + 30 s para organizarse (máx. 2 min; la estación dura 3 min).","pasos":["Ronda 1: elegid un dibujante (se tapa los ojos con el pañuelo o mira hacia otro lado), un guía y el resto adivinadores. El cronista lleva el tiempo. El guía coge una tarjeta sin enseñarla.","El guía solo puede dar instrucciones de posición y tamaño: arriba, abajo, izquierda, derecha, más grande, más pequeño, círculo, línea, para, sigue... No puede decir el nombre del objeto ni palabras que lo delaten (por ejemplo, «nieve» o «nariz»).","El dibujante dibuja sin ver. Los adivinadores observan y dicen respuestas; el portavoz da la respuesta final antes de que acabe el tiempo. Si aciertan, +25.","Ronda 2 (40 s): cambiad de dibujante y de guía; repetid con otra tarjeta. Si aciertan, +10. Todos los miembros deben haber participado (dibujante, guía, adivinadores y cronista)."],"roles":"Con 4 miembros: en la ronda 1, un dibujante, un guía y dos adivinadores; en la ronda 2, cambian dibujante y guía. Con 5-6: se añade un cronista y los adivinadores se turnan para dar respuestas.","puntuacion":[["Acierto en la ronda 1",25],["Acierto en la ronda 2",10],["Todos participan con un papel activo (dos dibujantes distintos, guía, adivinadores y cronista)",10],["El guía respeta las reglas y se cumple el tiempo",5]],"regla_oro":"El guía no dibuja ni toca la mano del dibujante: la gracia es entenderse con palabras.","adaptacion":"Dibujar con los ojos cerrados sin pañuelo si molesta; papel grande o tablero inclinado; el guía puede acompañar sus palabras con gestos de dirección; quien no quiera dibujar puede ser guía, cronista o adivinador.","tarjetas_titulo":"Objetos para dibujar","tarjetas":["Un muñeco de nieve","Un trineo","Un árbol de Navidad con estrella","Un roscón de Reyes","Un calcetín de Navidad","Una zambomba"]},{"n":4,"nombre":"Trabalenguas navideño en cadena","icono":"👅","gancho":"¡Que no se enrede la lengua!","materiales":"5 tarjetas de trabalenguas, cronómetro.","tiempo":"30 s de ensayo + 60 s de cadena + 30 s de ronda de emoción + 30 s de cierre (máx. 2 min 30 s; la estación dura 3 min).","pasos":["Elegid un trabalenguas (hay 5, de fácil a reto). El equipo lo lee y lo ensaya en voz baja durante 30 segundos.","Formad una fila. Cada miembro dice el trabalenguas completo, uno detrás de otro, sin parar. Si alguien se atasca, puede pedir «¡Otra vez!» y repetir su parte; el equipo sigue. Tenéis 60 segundos para completar la cadena. No hace falta ser perfecto: lo importante es que todos participen y se entienda.","Ronda de emoción (30 s): repetid la cadena, pero cada miembro dice el trabalenguas con una emoción distinta (con mucho sueño, con prisa, como un locutor de anuncios, muy serio...). La emoción la elige el miembro anterior o el cronista.","El portavoz o el cronista anota la puntuación en la hoja de ruta."],"roles":"Todos los miembros dicen el trabalenguas. El cronista controla el tiempo y el portavoz anota la puntuación. Si alguien necesita un papel adaptado, puede ser director de ritmo (marca las palmadas) o decir solo la última frase; cuenta como participación completa.","puntuacion":[["Todos los miembros dicen el trabalenguas completo (aunque haya tropiezos; los apoyos adaptados cuentan)",25],["La cadena se entiende y se termina dentro de los 60 s",10],["Se hace la ronda de emoción con todos los miembros",10],["Escucha y respeto: se puede reír, pero no interrumpir ni burlarse",5]],"regla_oro":"El trabalenguas es un reto de equipo, no una competición de velocidad. Si alguien se bloquea, el equipo le ayuda con la primera palabra.","adaptacion":"Elegir el nivel fácil; decir solo la última frase o marcar el ritmo con palmas; hacer la cadena en coro si el equipo lo necesita (para los 25 puntos, cada miembro debe tener un turno o un papel claro).","tarjetas_titulo":"Trabalenguas (de fácil a reto)","tarjetas":["FÁCIL: Nueve niños en Nochebuena comen nueces junto a la chimenea.","MEDIO: Tres tristes turrones tras el trineo: trae, trae, trae el trineo tres tristes turrones.","MEDIO: Pablito pone el papel de regalo al polo de Papá Noel; ¡qué papel tan especial el que pone Pablito al polo de Papá Noel!","MEDIO: La zambomba zumba y zumba; si la zambomba no zumba, ¿quién zumba la zambomba?","RETO: El reno de Remigio regala regalos rojos; si el reno de Remigio no regala regalos rojos, ¿quién regala los regalos rojos?"]},{"n":5,"nombre":"¿Quién soy? Preguntas de sí o no","icono":"🕵️","gancho":"¡Solo vale preguntar sí o no!","materiales":"10-11 tarjetas de personajes y objetos navideños, bolsa o caja opaca, cronómetro.","tiempo":"Ronda 1 de 60 s + ronda 2 de 45 s + 30 s para organizarse (máx. 2 min 15 s; la estación dura 3 min).","pasos":["Un miembro del equipo es el personaje: coge una tarjeta de la bolsa sin que nadie la vea y se sienta delante del equipo. Los demás son detectives; uno hace de portavoz y otro de cronista.","Los detectives hacen preguntas cuya respuesta solo puede ser «sí» o «no»: «¿Vives en el Polo Norte?», «¿Te comes?», «¿Eres de color rojo?», «¿Se usa en Navidad?». No vale preguntar «¿Eres Papá Noel?» ni decir nombres en la pregunta. El personaje responde con sinceridad.","Tenéis 60 segundos para hacer preguntas. Cuando queráis, el portavoz da la respuesta final. Si falla, podéis hacer una última pregunta si queda tiempo. Si acierta, +25.","Ronda 2 (45 s): cambiad de personaje y de portavoz; todos los detectives deben hacer al menos una pregunta. Si acierta, +10."],"roles":"Con 4 miembros: dos personajes distintos (uno por ronda), un portavoz que cambia en la ronda 2 y dos detectives que preguntan. Con 5-6: se añade un cronista y los detectives se turnan; todos deben hacer al menos una pregunta.","puntuacion":[["Acierto en la ronda 1",25],["Acierto en la ronda 2",10],["Todos participan (dos personajes distintos, todos preguntan al menos una vez, portavoz y cronista)",10],["Se respetan los turnos de palabra y el tiempo",5]],"regla_oro":"Las preguntas se hacen de una en una y con respeto. Aquí se adivina un personaje o un objeto, nunca a una persona del grupo.","adaptacion":"El personaje puede responder «sí», «no» o acompañarlo de gestos; si al equipo le cuesta, el cronista puede dar una pista de categoría (es un personaje / es un objeto / es un dulce); se puede jugar por parejas.","tarjetas_titulo":"Personajes y objetos navideños","tarjetas":["Papá Noel","Un reno","Un duende","Un paje real","Un pastor","Un ángel","Un mantecado de Estepa","Un pestiño","Una zambomba","Un muñeco de nieve","El carbón"]},{"n":6,"nombre":"Anuncia tu juguete","icono":"📺","gancho":"¡Treinta segundos de fama navideña!","materiales":"6 tarjetas de juguetes, cronómetro, papel y lápiz para el eslogan (opcional).","tiempo":"45 s de preparación + 20 s de anuncio + 20 s de puntuación (máx. 1 min 50 s; la estación dura 3 min).","pasos":["El equipo coge una tarjeta de juguete al azar. Tiene 45 segundos para preparar un anuncio de 20 segundos. Todos los miembros deben tener un papel: locutor o locutora, actor o actriz que prueba el juguete, efectos especiales (sonidos y gestos) y cierre con eslogan (puede ser en coro).","El anuncio debe incluir: cómo se llama el juguete, para qué sirve, una exageración divertida y un eslogan fácil de recordar. Prohibido usar marcas reales, ridiculizar a alguien o prometer cosas ofensivas.","¡A escena! Representad el anuncio en 20 segundos como máximo. Todos deben aparecer, hablar o hacer un efecto especial muy visible; los apoyos adaptados cuentan.","Puntuación (máx. 50): +10 todos participan; +10 se entiende el juguete y para qué sirve; +10 originalidad y humor sano; +10 eslogan memorable; +5 energía y tiempo; +5 respeto. El cronista anota la puntuación en la hoja de ruta."],"roles":"Con 4 miembros: locutor/a, actor/actriz, efectos especiales y cierre con eslogan. Con 5-6: se añaden un segundo actor/actriz y un ayudante de vestuario o cartel. Todos aparecen o colaboran de forma visible.","puntuacion":[["Todos los miembros participan de forma visible",10],["Se entiende el nombre del juguete y para qué sirve",10],["Originalidad y humor sano",10],["Eslogan memorable",10],["Energía y respeto del tiempo (20 s)",5],["Respeto: sin marcas reales, sin burlas y sin gritos",5]],"regla_oro":"Un anuncio divertido no necesita gritar ni ridiculizar. La mejor exageración es la que hace sonreír a todos.","adaptacion":"El anuncio puede ser sin palabras (mímica y cartel con el eslogan); se puede leer el eslogan; los miembros tímidos pueden hacer los efectos especiales, sostener el cartel o poner la música con la boca.","tarjetas_titulo":"Juguetes para anunciar","tarjetas":["Yoyó infinito","Zambomba automática","Mantecado que habla","Consola familiar","Trineo con WiFi","Muñeco de nieve de bolsillo"]}],"cartas":[{"tipo":"robo","nombre":"Robo de polvorones","icono":"🍬","copias":4,"cuando":"Al inicio de tu turno","texto":"Roba 50 puntos al equipo que va primero en ese momento. Si tú eres el primero, se los robas al segundo. Nadie puede quedar por debajo de 0. Después juegas tu turno normal, pero ya no puedes usar otra carta de caos en ese turno.","equilibrio":"Quita solo 50 puntos (media pregunta) y siempre al que va arriba: ayuda a recortar diferencias sin hundir a nadie."},{"tipo":"letra","nombre":"¡Letra en huelga!","icono":"📜","copias":3,"cuando":"Cuando un rival anuncia su letra, antes de leer la pregunta","texto":"Bloquea la letra que ha elegido el equipo rival y elige tú la letra disponible por la que responderá. La letra bloqueada cuenta como usada. No se puede usar si el rival ya ha jugado otra carta de caos en ese turno.","equilibrio":"No quita puntos: cambia la pregunta. El rival puede protegerse con Escudo de acebo. Si la bloqueas, ese turno ya no admite otra carta de caos."},{"tipo":"cambio","nombre":"Cambio de guion","icono":"🎭","copias":3,"cuando":"Antes de leer tu pregunta","texto":"Elige una letra disponible como siempre, pero en lugar de su pregunta B el docente leerá una Pregunta de Cambio (C1-C6) al azar. Si aciertas, +100; si fallas o pasas, 0. No hay rebote.","equilibrio":"Es una apuesta: cambias una pregunta desconocida por otra sorpresa y pierdes el rebote. No se puede combinar con otra carta de caos."},{"tipo":"responde","nombre":"¡Responde tú!","icono":"🙋","copias":3,"cuando":"Antes de leer tu pregunta","texto":"Elige a un equipo rival (no puede ser el último clasificado). Ese equipo responde a tu pregunta en tu lugar. Si acierta, tú ganas +100; si falla o pasa, ese equipo pierde 25 puntos y tú 0. Luego hay rebote normal entre los demás (ni tú ni el equipo obligado podéis rebotar).","equilibrio":"El equipo obligado puede usar Escudo de acebo. Si falla, pierde solo 25 puntos; si acierta, el mérito es de tu equipo pero las gracias, de quien responde."},{"tipo":"doble","nombre":"¡Doble Navidad!","icono":"✨","copias":3,"cuando":"Antes de leer tu pregunta","texto":"Si aciertas tu pregunta, ganas +200; si fallas o pasas, pierdes 50. Si la pregunta queda libre, el rebote vale +100 para los rivales. No se puede combinar con el Comodín de remontada ni con otra carta de caos.","equilibrio":"Doble premio, doble riesgo. Solo se puede usar una vez por turno y el rebote también se dobla, así que no sale gratis."},{"tipo":"apagon","nombre":"Apagón navideño","icono":"🔌","copias":2,"cuando":"Al inicio de tu turno, solo en la ronda 1","texto":"Elige a un equipo rival que no sea el último clasificado y que no haya perdido ya un turno. Ese equipo pierde su próximo turno. Si ya jugó la ronda 1, perderá el de la ronda 2. No se puede usar en la ronda 2.","equilibrio":"Solo hay 2 copias, no se puede usar en la última ronda, protege al último clasificado y ningún equipo puede perder más de un turno."},{"tipo":"escudo","nombre":"Escudo de acebo","icono":"🛡️","copias":2,"cuando":"En respuesta a una carta rival","texto":"Cuando un rival use una carta de caos contra tu equipo (Robo, Letra en huelga, Responde tú o Apagón), muestra esta carta para anularla. Se gasta. No protege de Cambio de guion ni de Doble Navidad, porque son cartas propias.","equilibrio":"Es el comodín defensivo. No da puntos, pero evita un saboteo y obliga a los demás a pensar antes de atacar."}],"final":{"c1":{"nombre":"Campanada 1 · Memoria de luces","puntos":100,"titulo":"¿Qué orden tenían las luces del árbol?","secuencia":["Estrella","Árbol","Campana","Reno","Regalo","Muñeco de nieve"],"emojis":["⭐","🎄","🔔","🦌","🎁","⛄"],"enunciado":"Fijaos bien en la secuencia. Tendréis 10 segundos para memorizarla y después desaparecerá. ¿Cuál era el orden correcto?","opciones":[["A","Árbol – Estrella – Campana – Reno – Regalo – Muñeco de nieve"],["B","Estrella – Árbol – Campana – Reno – Regalo – Muñeco de nieve"],["C","Estrella – Campana – Árbol – Muñeco de nieve – Regalo – Reno"]],"correcta":"B","explicacion":"El orden es: Estrella, Árbol, Campana, Reno, Regalo y Muñeco de nieve."},"c2":{"nombre":"Campanada 2 · Ingenio: el orden de los Reyes","puntos":200,"titulo":"¿En qué orden van los Reyes Magos?","enunciado":"Tres Reyes Magos avanzan en fila india hacia el portal. Melchor va detrás de Gaspar. Baltasar va delante de Gaspar. ¿Cuál es el orden correcto, de delante hacia atrás?","opciones":[["A","Melchor – Gaspar – Baltasar"],["B","Baltasar – Gaspar – Melchor"],["C","Gaspar – Melchor – Baltasar"]],"correcta":"B","explicacion":"Baltasar va delante de Gaspar y Melchor va detrás de Gaspar: por tanto, el orden es Baltasar – Gaspar – Melchor."},"c3":{"nombre":"Campanada 3 · La carrera de las 12 uvas","puntos":300,"titulo":"12 segundos, 12 palabras navideñas","enunciado":"Cada equipo sale de uno en uno. En 12 segundos debe decir 12 palabras distintas relacionadas con la Navidad, el belén, los Reyes, los dulces, los adornos o las tradiciones de Andalucía. Cada palabra válida y no repetida vale 25 puntos. Máximo: 300.","reglas":["Sale primero el equipo que va último en la clasificación y después el resto en orden inverso.","Los miembros del equipo pueden hablar por turnos; no vale decir dos palabras a la vez.","El docente cuenta en voz alta las palabras válidas. Una palabra repetida, inventada, en otro idioma o que no tenga relación con la Navidad no cuenta. Singular y plural de la misma palabra cuentan como repetidas; los diminutivos también.","No valen marcas comerciales ni nombres de compañeros. El docente tiene la última palabra.","El público escucha en silencio. Si un equipo recibe ayuda del público, la palabra no cuenta.","Cada palabra válida suma 25 puntos; si un equipo dice 12 palabras distintas, consigue 300 puntos y suena la campana de pleno."]},"tiebreak":{"titulo":"Muerte súbita de verdad","reglas":["Solo se juega si hay empate en el primer puesto al terminar las tres campanadas.","Duelo de palabras: los equipos empatados se colocan en el orden que indique el sorteo. Por turnos, cada equipo dice una palabra navideña válida en 5 segundos. No se puede repetir una palabra dicha durante el duelo (las de la carrera de las 12 uvas no cuentan como repetidas).","Si un equipo no responde a tiempo, repite una palabra o dice una palabra no válida, queda fuera del duelo. El último equipo que quede es el campeón.","Si después de 3 rondas completas (3 palabras por equipo) sigue habiendo empate, el docente lee una de las preguntas de reserva. Gana el primer equipo que acierte; si falla, pasa la oportunidad al siguiente equipo empatado."],"reserva":[["¿Cómo se llama el dulce de hojaldre típico de la Navidad andaluza, relleno de cabello de ángel o almendra, que se elabora en Estepa y empieza por H?","Hojaldre","Es un dulce de masa hojaldrada; su nombre empieza por H."],["¿Qué día se come el roscón de Reyes?","El 6 de enero","Es el día siguiente a la Cabalgata."],["¿Cómo se llaman los dulces fritos andaluces en forma de lazo o flor, espolvoreados con azúcar, que se comen en Navidad?","Pestiños","Su nombre empieza por P; se fríen y se pasan por azúcar."]]}},"andalucia":[["Mantecados y polvorones de Estepa (Sevilla)","Letras M, P y Horno (B); Preguntas de cambio C1 y C2; tarjeta «Mantecado que habla»."],["La zambomba y los villancicos por zambomba (Jerez y campiña de Cádiz)","Letra Z (Fase 1); Pregunta de cambio C2; tarjetas «Zambomba automática» y «Una zambomba»; villancico «Los campanilleros»."],["Cabalgata de Reyes Magos de Sevilla (5 de enero)","Letra P (Paje); Pregunta de cambio C3; pista del belén y de los Reyes."],["Las migas de pan en Navidad","Pregunta de cambio C6."],["Los pestiños","Tarjeta «Un pestiño» del Reto 5; pregunta de reserva 3 de la muerte súbita."],["Los hojaldres de Estepa","Pregunta de reserva 1 de la muerte súbita."],["La sobremesa larga de Navidad","Letra S (Fase 3)."],["El belén y la tradición belenista","Letra B (Fase 1); personajes del Reto 5; letra Ñ (Fase 3)."]]};
+</script>
+<script>
+/* La Liga Navideña del Caos · lógica de la aplicación proyectable */
+(function () {
+  'use strict';
+
+  const DATA = window.LIGA_DATA;
+  const COLORS = ['#ff6b7a', '#4fe0a8', '#ffc857', '#7cc8ff', '#c9b1ff', '#ff9a55'];
+  const STORAGE_KEY = 'liga-navidena-caos-v1';
+  const PHASE_KEYS = [1, 2, 3, 4];
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('es-ES'); }
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  // ------------------------------------------------------------------
+  // Estado y persistencia
+  // ------------------------------------------------------------------
+  function defaultTeams(n) {
+    n = n || 5;
+    return Array.from({ length: n }, (_, i) => ({
+      id: 't' + i,
+      name: DATA.equiposEjemplo[i] || ('Equipo ' + (i + 1)),
+      color: COLORS[i],
+      scores: { 1: 0, 2: 0, 3: 0, 4: 0, adj: 0 }
+    }));
+  }
+  function freshState(names) {
+    const teams = defaultTeams(names ? names.length : 5);
+    if (names) names.forEach((n, i) => { if (teams[i]) teams[i].name = n; });
+    return { version: 1, view: 'inicio', teams: teams, f1: null, f2: null, f3: null, f4: null, sound: true };
+  }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s || s.version !== 1 || !Array.isArray(s.teams) || s.teams.length < 4 || s.teams.length > 6) return null;
+      if (typeof s.sound !== 'boolean') s.sound = true;
+      ['inicio', 'fase1', 'fase2', 'fase3', 'fase4', 'docente'].indexOf(s.view) === -1 && (s.view = 'inicio');
+      return s;
+    } catch (e) { return null; }
+  }
+  let S = loadState() || freshState();
+  let setupDraft = null;
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento */ }
+  }
+  function teamById(id) { return S.teams.find(t => t.id === id) || null; }
+  function teamName(id) { const t = teamById(id); return t ? t.name : 'Equipo'; }
+  function total(t) {
+    let sum = 0;
+    Object.keys(t.scores || {}).forEach(k => { sum += Number(t.scores[k]) || 0; });
+    return Math.max(0, sum);
+  }
+  function rankingDesc() {
+    return S.teams.map((t, i) => ({ t, i })).sort((a, b) => total(b.t) - total(a.t) || a.i - b.i).map(x => x.t);
+  }
+  function rankingAsc() {
+    return S.teams.map((t, i) => ({ t, i })).sort((a, b) => total(a.t) - total(b.t) || a.i - b.i).map(x => x.t);
+  }
+  function minTotal() { return Math.min.apply(null, S.teams.map(total)); }
+  function isLastPlace(id) { return total(teamById(id)) === minTotal(); }
+  function addScore(teamId, phase, delta) {
+    const t = teamById(teamId);
+    if (!t) return 0;
+    delta = Math.round(Number(delta) || 0);
+    if (delta < 0) delta = Math.max(delta, -total(t));
+    if (delta === 0) return 0;
+    t.scores[phase] = (Number(t.scores[phase]) || 0) + delta;
+    return delta;
+  }
+  function leaderAfter(excludeId) {
+    const r = rankingDesc();
+    if (r[0] && r[0].id !== excludeId) return r[0];
+    return r.find(t => t.id !== excludeId) || null;
+  }
+  function targetListExcept(excludeIds, onlyNotLast) {
+    const min = minTotal();
+    return S.teams.filter(t => excludeIds.indexOf(t.id) === -1 && (!onlyNotLast || total(t) !== min));
+  }
+
+  // ------------------------------------------------------------------
+  // Cronómetro global
+  // ------------------------------------------------------------------
+  const timer = { total: 0, left: 0, endAt: 0, running: false, id: null, label: '', onEnd: null, soundOn: true };
+  let audioCtx = null;
+
+  function beep() {
+    if (!S.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      [0, 0.22, 0.44].forEach((offset, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = idx === 2 ? 1100 : 880;
+        g.gain.setValueAtTime(0.0001, now + offset);
+        g.gain.exponentialRampToValueAtTime(0.22, now + offset + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + offset); o.stop(now + offset + 0.18);
+      });
+    } catch (e) { /* sin audio */ }
+  }
+  function startTimer(seconds, label, onEnd) {
+    clearInterval(timer.id);
+    timer.total = seconds;
+    timer.left = seconds;
+    timer.label = label || 'Cronómetro';
+    timer.onEnd = typeof onEnd === 'function' ? onEnd : null;
+    timer.endAt = Date.now() + seconds * 1000;
+    timer.running = true;
+    timer.id = setInterval(timerTick, 100);
+    updateTimerWidget();
+  }
+  function timerTick() {
+    const left = Math.max(0, (timer.endAt - Date.now()) / 1000);
+    timer.left = left;
+    updateTimerWidget();
+    if (left <= 0) {
+      clearInterval(timer.id);
+      timer.running = false;
+      timer.left = 0;
+      updateTimerWidget();
+      beep();
+      const cb = timer.onEnd;
+      timer.onEnd = null;
+      if (cb) cb();
+    }
+  }
+  function toggleTimer() {
+    if (!timer.total) return;
+    if (timer.running) {
+      clearInterval(timer.id);
+      timer.running = false;
+      timer.left = Math.max(0, (timer.endAt - Date.now()) / 1000);
+      updateTimerWidget();
+    } else {
+      if (timer.left <= 0) timer.left = timer.total;
+      timer.endAt = Date.now() + timer.left * 1000;
+      timer.running = true;
+      timer.id = setInterval(timerTick, 100);
+      updateTimerWidget();
+    }
+  }
+  function resetTimer() {
+    if (!timer.total) return;
+    clearInterval(timer.id);
+    timer.running = false;
+    timer.left = timer.total;
+    updateTimerWidget();
+  }
+  function stopTimer() {
+    clearInterval(timer.id);
+    timer.total = 0; timer.left = 0; timer.running = false; timer.label = ''; timer.onEnd = null;
+    updateTimerWidget();
+  }
+  function updateTimerWidget() {
+    const w = $('#timerWidget');
+    if (!w) return;
+    if (!timer.total) { w.classList.add('hidden'); return; }
+    w.classList.remove('hidden');
+    $('#twLabel').textContent = timer.label || 'Cronómetro';
+    $('#twTime').textContent = fmtTime(timer.left);
+    $('#twPause').textContent = timer.running ? '⏸' : '▶';
+    w.classList.toggle('urgent', timer.left <= 5);
+  }
+
+  // ------------------------------------------------------------------
+  // Navegación y render general
+  // ------------------------------------------------------------------
+  function setView(view) {
+    const allowed = ['inicio', 'fase1', 'fase2', 'fase3', 'fase4', 'docente'];
+    if (allowed.indexOf(view) === -1) view = 'inicio';
+    if (view !== S.view) {
+      stopTimer();
+      closeModal();
+      try { window.scrollTo(0, 0); } catch (e) { /* sin ventana */ }
+    }
+    S.view = view;
+    ensurePhase(view);
+    save();
+    render();
+  }
+  function ensurePhase(view) {
+    if (view === 'fase1') ensureF1();
+    else if (view === 'fase2') ensureF2();
+    else if (view === 'fase3') ensureF3();
+    else if (view === 'fase4') ensureF4();
+  }
+  function render() {
+    $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + S.view));
+    $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+    const map = { inicio: renderInicio, fase1: renderF1, fase2: renderF2, fase3: renderF3, fase4: renderF4, docente: renderDocente };
+    (map[S.view] || renderInicio)();
+    renderScoreboard();
+    bindDynamicListeners();
+  }
+  let toastTimeout = null;
+  function toast(msg) {
+    const t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ------------------------------------------------------------------
+  // Modal
+  // ------------------------------------------------------------------
+  function openModal(title, bodyHTML, actions) {
+    $('#modalTitle').textContent = title;
+    $('#modalBody').innerHTML = bodyHTML || '';
+    const foot = $('#modalActions');
+    foot.innerHTML = '';
+    (actions || [{ label: 'Cerrar', cls: 'btn-ghost' }]).forEach(a => {
+      const b = document.createElement('button');
+      b.className = 'btn ' + (a.cls || 'btn-ghost');
+      b.textContent = a.label;
+      b.addEventListener('click', () => {
+        if (a.close !== false) closeModal();
+        if (typeof a.onClick === 'function') a.onClick();
+      });
+      foot.appendChild(b);
+    });
+    $('#modal').classList.remove('hidden');
+  }
+  function closeModal() { $('#modal').classList.add('hidden'); }
+  function confirmModal(title, message, onYes, opts) {
+    opts = opts || {};
+    openModal(title, '<p>' + message + '</p>', [
+      { label: opts.noLabel || 'Cancelar', cls: 'btn-ghost' },
+      { label: opts.yesLabel || 'Sí, aplicar', cls: opts.danger ? 'btn-bad' : 'btn-primary', onClick: onYes }
+    ]);
+  }
+
+  // ------------------------------------------------------------------
+  // Componentes comunes
+  // ------------------------------------------------------------------
+  function letraAt(letra) { return DATA.letras.find(x => x.letra === letra); }
+  function teamDot(t) { return '<span class="team-dot" style="background:' + esc(t.color) + '"></span>'; }
+  function bannerHTML(label, team, right) {
+    return '<div class="turn-banner">' + teamDot(team) +
+      '<div><div class="tb-label">' + esc(label) + '</div><div class="tb-name">' + esc(team.name) + '</div></div>' +
+      '<div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' + (right || '') + '</div></div>';
+  }
+  function answerBox(answer) {
+    return '<div class="answer-box"><span class="ans-label">Respuesta correcta</span><span class="ans-word">' + esc(answer) + '</span></div>';
+  }
+  function joinNames(names) {
+    if (!names.length) return '';
+    if (names.length === 1) return names[0];
+    return names.slice(0, -1).join(', ') + ' y ' + names[names.length - 1];
+  }
+  function miniRanking() {
+    return '<div class="mini-ranking">' + rankingDesc().map((t, i) =>
+      '<div class="mini-row"><span class="pos">' + (i + 1) + '.</span>' + teamDot(t) +
+      '<span class="nm">' + esc(t.name) + '</span><span class="pts">' + fmt(total(t)) + ' pts</span></div>'
+    ).join('') + '</div>';
+  }
+
+  // ------------------------------------------------------------------
+  // MARCADOR
+  // ------------------------------------------------------------------
+  function renderScoreboard() {
+    const aside = $('#scoreboard');
+    if (!aside) return;
+    const rank = rankingDesc();
+    const max = rank.length ? total(rank[0]) : 0;
+    let html = '<div class="score-head"><h2>🏆 Marcador</h2><span class="chip gold">' + rank.length + ' equipos</span></div><div class="score-list">';
+    rank.forEach((t, i) => {
+      const s = t.scores || {};
+      const isLeader = i === 0 && max > 0;
+      html += '<div class="score-team' + (isLeader ? ' leader' : '') + '" style="--tc:' + esc(t.color) + '">' +
+        '<div class="st-top"><span class="st-pos">' + (isLeader ? '👑' : (i + 1) + '.') + '</span>' +
+        '<span class="st-name" title="' + esc(t.name) + '">' + esc(t.name) + '</span>' +
+        '<span class="st-total">' + fmt(total(t)) + '</span></div>' +
+        '<div class="st-break">' +
+        '<span class="' + ((s[1] || 0) ? 'has' : '') + '">F1 ' + fmt(s[1] || 0) + '</span>' +
+        '<span class="' + ((s[2] || 0) ? 'has' : '') + '">F2 ' + fmt(s[2] || 0) + '</span>' +
+        '<span class="' + ((s[3] || 0) ? 'has' : '') + '">F3 ' + fmt(s[3] || 0) + '</span>' +
+        '<span class="' + ((s[4] || 0) ? 'has' : '') + '">Final ' + fmt(s[4] || 0) + '</span>' +
+        ((s.adj || 0) ? '<span class="has">Ajuste ' + fmt(s.adj) + '</span>' : '') +
+        '</div>' +
+        '<div class="st-adj"><button type="button" data-action="score-adjust" data-team="' + t.id + '" data-delta="-10" title="Restar 10 puntos (ajuste manual)">−10</button>' +
+        '<button type="button" data-action="score-adjust" data-team="' + t.id + '" data-delta="10" title="Sumar 10 puntos (ajuste manual)">+10</button></div>' +
+        '</div>';
+    });
+    html += '</div><div class="score-foot"><div class="score-tip">Los botones −10 / +10 son un ajuste manual del docente (van a «Ajuste»). El marcador nunca baja de 0.</div></div>';
+    aside.innerHTML = html;
+  }
+
+  // ------------------------------------------------------------------
+  // INICIO
+  // ------------------------------------------------------------------
+  function renderInicio() {
+    setupDraft = { count: S.teams.length, names: S.teams.map(t => t.name) };
+    const anyScore = S.teams.some(t => total(t) > 0) || !!S.f1 || !!S.f3 || !!S.f4;
+    const phases = [
+      { n: 1, icon: '🌀', time: '15 min', title: 'Rosco relámpago', desc: '27 letras, 10 segundos y tres letras especiales: dorada, bomba y carbón. Con rebote.', view: 'fase1' },
+      { n: 2, icon: '🤣', time: '20 min', title: 'El circuito de las 6 risas', desc: 'Mímica, tarareo, dibujo a ciegas, trabalenguas, ¿quién soy? y anuncios de juguete.', view: 'fase2' },
+      { n: 3, icon: '😈', time: '15 min', title: 'Rosco final con sabotaje', desc: 'Preguntas nuevas, cartas de caos y comodines. Roba, bloquea, dobla… sin eliminar a nadie.', view: 'fase3' },
+      { n: 4, icon: '🔔', time: '5-10 min', title: 'Muerte súbita navideña', desc: 'Tres campanadas: memoria, ingenio y la carrera de las 12 uvas. Hasta 600 puntos.', view: 'fase4' }
+    ];
+    const v = $('#view-inicio');
+    v.innerHTML =
+      '<section class="card hero">' +
+        '<div class="eyebrow">🎄 6.º de Primaria · Navidad · Andalucía</div>' +
+        '<h1>La Liga Navideña del Caos</h1>' +
+        '<div class="hero-sub">Rosco, risas y traiciones</div>' +
+        '<p class="lead">' + esc(DATA.presentacion) + '</p>' +
+        '<div class="hero-chips">' +
+          '<span class="chip gold">⏱ 60-75 minutos</span><span class="chip">👥 4-6 equipos</span>' +
+          '<span class="chip">🎯 6.º de Primaria</span><span class="chip green">🫒 Tradiciones andaluzas</span>' +
+          '<span class="chip blue">🖥️ Pizarra digital</span>' +
+        '</div>' +
+        '<div class="hero-actions">' +
+          '<button class="btn btn-primary btn-xl" data-action="go-fase1">▶ Ir a la Fase 1</button>' +
+          (anyScore ? '<button class="btn btn-ghost btn-xl" data-action="go-fase3">🔥 Continuar Fase 3</button>' : '') +
+          '<a class="btn btn-ghost btn-xl" href="GUIA_DOCENTE.md" target="_blank" rel="noopener">📘 Guía docente</a>' +
+          '<a class="btn btn-ghost btn-xl" href="imprimibles.html" target="_blank" rel="noopener">🖨️ Imprimibles</a>' +
+        '</div>' +
+      '</section>' +
+      '<div class="phase-grid">' + phases.map(p =>
+        '<button type="button" class="phase-card" data-action="go-' + p.view + '">' +
+          '<div class="pc-top"><span class="pc-num">FASE ' + p.n + '</span><span class="pc-icon">' + p.icon + '</span></div>' +
+          '<div class="pc-time">' + p.time + '</div><h3>' + p.title + '</h3><p>' + p.desc + '</p>' +
+          '<div class="pc-go">Entrar →</div>' +
+        '</button>'
+      ).join('') + '</div>' +
+      '<div class="info-grid">' +
+        '<div class="card">' +
+          '<h2>👥 Prepara tus equipos</h2>' +
+          '<p class="small muted">Elige 4, 5 o 6 equipos y personaliza sus nombres. Al aplicar se reinicia la partida y se abre la Fase 1.</p>' +
+          '<div class="field" style="max-width:220px"><label for="teamCount">Número de equipos</label>' +
+          '<select id="teamCount" class="input">' + [4, 5, 6].map(n => '<option value="' + n + '"' + (n === S.teams.length ? ' selected' : '') + '>' + n + ' equipos</option>').join('') + '</select></div>' +
+          '<div id="setupTeams" class="setup-grid"></div>' +
+          '<button class="btn btn-primary btn-xl btn-block mt" data-action="apply-teams">Aplicar equipos y empezar la Fase 1 →</button>' +
+          (anyScore ? '<p class="small muted mt-s">Hay una partida en curso: si aplicas cambios se reiniciarán los puntos y las fases.</p>' : '') +
+        '</div>' +
+        '<div class="stack">' +
+          '<div class="card"><h3>🫒 Andalucía en el juego</h3>' +
+            '<p class="small muted">Ocho tradiciones navideñas andaluzas recorren las preguntas, las tarjetas y las pruebas:</p>' +
+            '<div class="andalucia-list">' + DATA.andalucia.map(a => '<span class="chip green">' + esc(a[0]) + '</span>').join('') + '</div>' +
+          '</div>' +
+          '<div class="card"><h3>🧰 Antes de empezar</h3>' +
+            '<ol class="note-list">' +
+              '<li><b>Imprime</b> las cartas de caos, las estaciones, las hojas de ruta y la hoja de respuestas.</li>' +
+              '<li><b>Monta 5 estaciones</b> (o 6 si hay 6 equipos) con su carta y su material.</li>' +
+              '<li><b>Reparte roles</b> y practica el <b>modo ruido</b> con una campana.</li>' +
+              '<li><b>Proyecta esta app</b> a pantalla completa (F11) y usa el cronómetro flotante.</li>' +
+              '<li>Si algo falla, tienes el <b>cuadernillo de preguntas</b> y un móvil con cronómetro.</li>' +
+            '</ol>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    renderSetupInputs();
+  }
+  function renderSetupInputs() {
+    const wrap = $('#setupTeams');
+    if (!wrap || !setupDraft) return;
+    wrap.innerHTML = Array.from({ length: setupDraft.count }, (_, i) => {
+      const name = setupDraft.names[i] || DATA.equiposEjemplo[i] || ('Equipo ' + (i + 1));
+      return '<div class="field"><label for="teamName' + i + '">Equipo ' + (i + 1) + '</label>' +
+        '<input class="input setup-team-input" id="teamName' + i + '" data-idx="' + i + '" maxlength="28" autocomplete="off" value="' + esc(name) + '"></div>';
+    }).join('');
+  }
+  function readSetupNames() {
+    const inputs = $$('.setup-team-input');
+    if (inputs.length) return inputs.map((inp, i) => (inp.value || '').trim() || (DATA.equiposEjemplo[i] || ('Equipo ' + (i + 1))));
+    return (setupDraft ? setupDraft.names : []).slice();
+  }
+  function applyTeams(names) {
+    stopTimer();
+    const teams = defaultTeams(names.length);
+    names.forEach((n, i) => { teams[i].name = n; });
+    S = { version: 1, view: 'fase1', teams: teams, f1: null, f2: null, f3: null, f4: null, sound: S.sound !== false };
+    ensureF1();
+    save();
+    render();
+    try { window.scrollTo(0, 0); } catch (e) { /* sin ventana */ }
+    toast('Equipos guardados. ¡Empieza la Fase 1!');
+  }
+  function resetGame() {
+    const names = S.teams.map(t => t.name);
+    stopTimer();
+    S = freshState(names);
+    save();
+    setView('inicio');
+    toast('Partida reiniciada. Los nombres de equipo se conservan.');
+  }
+
+  // ------------------------------------------------------------------
+  // FASE 1
+  // ------------------------------------------------------------------
+  function ensureF1() {
+    if (S.f1) return;
+    S.f1 = {
+      order: shuffle(S.teams.map(t => t.id)),
+      turnIdx: 0,
+      answered: 0,
+      used: {},
+      specials: { dorada: DATA.especiales.dorada, bomba: DATA.especiales.bomba, carbon: DATA.especiales.carbon },
+      stage: 'pick',
+      activeLetter: null,
+      pending: null
+    };
+    save();
+  }
+  function f1Team() {
+    const f = S.f1;
+    return teamById(f.order[f.turnIdx % f.order.length]);
+  }
+  function f1Round() { return Math.min(3, Math.floor(S.f1.answered / S.teams.length) + 1); }
+  function f1Type(letter) {
+    const sp = S.f1.specials;
+    return sp.dorada === letter ? 'dorada' : sp.bomba === letter ? 'bomba' : sp.carbon === letter ? 'carbon' : 'normal';
+  }
+  function typeInfo(type) {
+    if (type === 'dorada') return { label: 'Letra dorada', icon: '⭐', chip: 'gold', rule: 'Acierto +150. Fallo o paso: 0. <b>No hay rebote:</b> la estrella se apaga.' };
+    if (type === 'bomba') return { label: 'Letra bomba', icon: '💣', chip: 'red', rule: 'Acierto +200. Fallo: −50. Pasar: −25. Si no se acierta, la pregunta va al rebote (+50).' };
+    if (type === 'carbon') return { label: 'Letra de carbón', icon: '🖤', chip: '', rule: 'Acierto +100. Fallo o paso: 0. Si falla o pasa, <b>el rebote vale +100</b> para quien lo acierte.' };
+    return { label: 'Letra normal', icon: '🎄', chip: 'blue', rule: 'Acierto +100. Fallo o paso: 0 y la pregunta va al rebote (+50, máximo 2 intentos).' };
+  }
+  function f1Reset(confirmIt) {
+    const doReset = () => {
+      stopTimer();
+      S.teams.forEach(t => { t.scores[1] = 0; });
+      S.f1 = null;
+      ensureF1();
+      save(); render();
+      toast('Fase 1 reiniciada.');
+    };
+    if (confirmIt) confirmModal('Reiniciar Fase 1', 'Se pondrán a cero los puntos de la Fase 1 y se barajará de nuevo el orden y las letras usadas. Las demás fases no se modifican.', doReset, { danger: true, yesLabel: 'Sí, reiniciar Fase 1' });
+    else doReset();
+  }
+  function f1ShuffleSpecials() {
+    const f = S.f1;
+    if (!f || f.answered > 0 || f.stage !== 'pick') { toast('Solo se pueden sortear antes de empezar la Fase 1.'); return; }
+    const letters = shuffle(DATA.letras.map(x => x.letra));
+    f.specials = { dorada: letters[0], bomba: letters[1], carbon: letters[2] };
+    save(); renderF1();
+    toast('Letras especiales sorteadas: ⭐ ' + f.specials.dorada + ' · 💣 ' + f.specials.bomba + ' · 🖤 ' + f.specials.carbon);
+  }
+  function f1ChooseLetter(letter) {
+    const f = S.f1;
+    if (!f || f.stage !== 'pick' || f.used[letter]) return;
+    const team = f1Team();
+    stopTimer();
+    f.activeLetter = letter;
+    f.pending = { letter: letter, teamId: team.id, type: f1Type(letter), showAnswer: false, result: null };
+    f.stage = 'reading';
+    save(); renderF1();
+  }
+  function f1TimerStart() {
+    if (S.f1.stage === 'reading') startTimer(10, '10 s · ' + teamName(S.f1.pending.teamId), () => toast('¡Tiempo agotado! Pulsa «Fallo / tiempo» si no han respondido.'));
+  }
+  function f1ToggleAnswer() {
+    const p = S.f1.pending;
+    if (!p) return;
+    p.showAnswer = !p.showAnswer;
+    save(); renderF1();
+  }
+  function f1Result(result) {
+    const f = S.f1;
+    if (f.stage !== 'reading') return;
+    const p = f.pending;
+    const team = teamById(p.teamId);
+    stopTimer();
+    if (result === 'ok') {
+      const pts = p.type === 'dorada' ? 150 : p.type === 'bomba' ? 200 : 100;
+      addScore(p.teamId, 1, pts);
+      p.result = 'ok';
+      p.showAnswer = true;
+      p.reboundWinner = null;
+      p.message = '¡Acierto de ' + team.name + '! +' + pts + ' puntos.';
+      f.stage = 'result';
+    } else {
+      let delta = 0;
+      if (p.type === 'bomba') delta = result === 'fail' ? -50 : -25;
+      if (delta) addScore(p.teamId, 1, delta);
+      const label = result === 'fail' ? 'Fallo o tiempo agotado' : 'Pasó';
+      let msg = label + ' de ' + team.name + '. ' + (delta ? (delta + ' puntos.') : '0 puntos.');
+      p.result = result;
+      p.showAnswer = false;
+      if (p.type === 'dorada') {
+        msg += ' La letra dorada se apaga: no hay rebote.';
+        p.message = msg; p.showAnswer = true; p.reboundWinner = null; f.stage = 'result';
+      } else {
+        const pts = p.type === 'carbon' ? 100 : 50;
+        p.message = msg;
+        p.reboundQueue = [1, 2].map(step => f.order[(f.turnIdx + step) % f.order.length]).filter((id, idx, arr) => id !== p.teamId && arr.indexOf(id) === idx);
+        p.reboundIdx = 0; p.reboundPoints = pts; p.reboundWinner = null;
+        f.stage = 'rebound';
+      }
+    }
+    save(); renderF1(); renderScoreboard();
+  }
+  function f1ReboundCurrent() {
+    const p = S.f1.pending;
+    if (!p || !p.reboundQueue) return null;
+    return p.reboundQueue[p.reboundIdx] || null;
+  }
+  function f1ReboundTimer() {
+    const id = f1ReboundCurrent();
+    if (!id) return;
+    const secs = S.f1.pending.reboundIdx === 0 ? 5 : 3;
+    startTimer(secs, 'Rebote · ' + teamName(id), () => toast('¡Tiempo de rebote!'));
+  }
+  function f1ReboundHit() {
+    const f = S.f1, p = f.pending;
+    const id = f1ReboundCurrent();
+    if (!id || f.stage !== 'rebound') return;
+    stopTimer();
+    const pts = p.reboundPoints;
+    addScore(id, 1, pts);
+    p.reboundWinner = id; p.reboundWinPoints = pts;
+    p.message += ' ' + teamName(id) + ' acierta el rebote y suma +' + pts + '.';
+    p.showAnswer = true; f.stage = 'result';
+    save(); renderF1(); renderScoreboard();
+  }
+  function f1ReboundMiss() {
+    const f = S.f1, p = f.pending;
+    if (!p || f.stage !== 'rebound') return;
+    stopTimer();
+    p.reboundIdx += 1;
+    if (p.reboundIdx >= p.reboundQueue.length) {
+      p.message += ' Nadie acierta el rebote.';
+      p.showAnswer = true; f.stage = 'result';
+    }
+    save(); renderF1();
+  }
+  function f1Next() {
+    const f = S.f1;
+    if (!f || f.stage !== 'result') return;
+    const p = f.pending;
+    f.used[p.letter] = true;
+    f.answered += 1;
+    f.turnIdx = (f.turnIdx + 1) % f.order.length;
+    f.activeLetter = null; f.pending = null;
+    stopTimer();
+    if (f.answered >= S.teams.length * 3) f.stage = 'done';
+    else f.stage = 'pick';
+    save(); renderF1(); renderScoreboard();
+  }
+  function roscoCenterHTML(mode) {
+    if (mode === 'f1') {
+      const f = S.f1;
+      if (f.stage === 'done') return '<div class="rc-icon">🏁</div><div class="rc-title">Fase 1 completada</div><div class="rc-sub">¡A por las pruebas de risa!</div>';
+      if (f.activeLetter) {
+        const info = typeInfo(f1Type(f.activeLetter));
+        return '<div class="rc-big">' + esc(f.activeLetter) + '</div><div class="rc-title">' + info.icon + ' ' + esc(info.label) + '</div><div class="rc-sub">' + esc(teamName(f.pending ? f.pending.teamId : (f1Team() ? f1Team().id : ''))) + '</div>';
+      }
+      const t = f1Team();
+      return '<div class="rc-icon">🎄</div><div class="rc-title">Elige una letra</div><div class="rc-sub">' + esc(t ? t.name : '') + ' · Ronda ' + f1Round() + ' de 3</div>';
+    }
+    const f = S.f3;
+    if (!f) return '';
+    if (f.stage === 'done') return '<div class="rc-icon">🏁</div><div class="rc-title">Fase 3 completada</div><div class="rc-sub">Quedan las 3 campanadas</div>';
+    if (f.stage === 'skipped') return '<div class="rc-icon">🔌</div><div class="rc-title">Turno apagado</div><div class="rc-sub">' + esc(teamName(f3Active() ? f3Active().id : '')) + '</div>';
+    if (f.activeLetter) return '<div class="rc-big">' + esc(f.activeLetter) + '</div><div class="rc-title">' + (f.cambio ? '🎭 Cambio de guion' : 'Pregunta B') + '</div><div class="rc-sub">' + esc(teamName(f3Active() ? f3Active().id : '')) + '</div>';
+    if (f.stage === 'replacement') return '<div class="rc-icon">📜</div><div class="rc-title">Letra bloqueada</div><div class="rc-sub">Elige la letra de reemplazo</div>';
+    return '<div class="rc-icon">🎄</div><div class="rc-title">Elige una letra</div><div class="rc-sub">' + esc(teamName(f3Active() ? f3Active().id : '')) + ' · Ronda ' + (f.round + 1) + ' de 2</div>';
+  }
+  function roscoHTML(mode) {
+    const f = mode === 'f1' ? S.f1 : S.f3;
+    const used = (f && f.used) || {};
+    const n = DATA.letras.length;
+    let pickable = null;
+    if (mode === 'f1' && f.stage === 'pick') pickable = new Set(DATA.letras.filter(x => !used[x.letra]).map(x => x.letra));
+    if (mode === 'f3' && (f.stage === 'start' || f.stage === 'replacement')) pickable = new Set(DATA.letras.filter(x => !used[x.letra]).map(x => x.letra));
+    let html = '<div class="rosco">';
+    DATA.letras.forEach((x, i) => {
+      const ang = (-90 + i * 360 / n) * Math.PI / 180;
+      const left = (50 + 45.2 * Math.cos(ang)).toFixed(2);
+      const top = (50 + 45.2 * Math.sin(ang)).toFixed(2);
+      let cls = 'letter';
+      let badge = '';
+      let title = x.letra;
+      if (used[x.letra]) cls += ' used';
+      if (mode === 'f1') {
+        const sp = f.specials;
+        if (sp.dorada === x.letra) { cls += ' letter-special sp-dorada'; badge = '<span class="sp-badge" aria-hidden="true">★</span>'; title += ' · letra dorada'; }
+        if (sp.bomba === x.letra) { cls += ' letter-special sp-bomba'; badge = '<span class="sp-badge" aria-hidden="true">💣</span>'; title += ' · letra bomba'; }
+        if (sp.carbon === x.letra) { cls += ' letter-special sp-carbon'; badge = '<span class="sp-badge" aria-hidden="true">🖤</span>'; title += ' · letra de carbón'; }
+      }
+      const can = !!(pickable && pickable.has(x.letra));
+      if (can) cls += ' pickable';
+      html += '<button type="button" class="' + cls + '" style="left:' + left + '%;top:' + top + '%" data-action="letter-click" data-letter="' + x.letra + '" ' + (can ? '' : 'disabled') + ' aria-label="' + esc(title) + '" title="' + esc(title) + '">' + x.letra + badge + '</button>';
+    });
+    html += '<div class="rosco-center">' + roscoCenterHTML(mode) + '</div></div>';
+    return html;
+  }
+  function f1OrderStrip() {
+    const f = S.f1;
+    const current = f.order[f.turnIdx % f.order.length];
+    return '<div class="order-strip"><span>Orden de turno:</span>' + f.order.map(id => {
+      const t = teamById(id);
+      return '<span class="order-pill ' + (id === current && f.stage !== 'done' ? 'current' : '') + '"><span class="dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + '</span>';
+    }).join('') + '</div>';
+  }
+  function f1PanelHTML() {
+    const f = S.f1;
+    if (f.stage === 'done') {
+      return '<div class="eyebrow">Fase 1 completada</div><h2>¡Rosco relámpago superado!</h2>' +
+        '<p class="muted">Clasificación al terminar la Fase 1. Ahora cambiamos de ritmo: ¡vamos al circuito de las risas!</p>' +
+        miniRanking() +
+        '<div class="btn-row mt"><button class="btn btn-primary btn-xl" data-action="go-fase2">Ir a la Fase 2 →</button><button class="btn btn-ghost" data-action="f1-reset">↺ Reiniciar Fase 1</button></div>';
+    }
+    if (f.stage === 'pick') {
+      const team = f1Team();
+      const sp = f.specials;
+      return bannerHTML('Turno de', team, '<span class="chip gold">Ronda ' + f1Round() + ' de 3</span>') +
+        '<div class="q-text" style="font-size:1.4rem">Elige una letra del rosco</div>' +
+        '<p class="muted">El docente lee la pregunta A y después arranca el cronómetro de <b>10 segundos</b>. Si el equipo no se decide en 10 s, asigna la primera letra disponible.</p>' +
+        '<div class="hint-box"><b>Letras especiales:</b> ⭐ ' + esc(sp.dorada) + ' (dorada) · 💣 ' + esc(sp.bomba) + ' (bomba) · 🖤 ' + esc(sp.carbon) + ' (carbón)</div>' +
+        '<div class="rosco-legend"><span class="chip gold">⭐ Dorada +150 · sin rebote</span><span class="chip red">💣 Bomba +200 / −50</span><span class="chip">🖤 Carbón +100 · rebote +100</span><span class="chip blue">🔁 Rebote +50</span></div>' +
+        '<div class="q-actions"><div class="btn-row">' +
+          (f.answered === 0 ? '<button class="btn btn-ghost" data-action="f1-shuffle-specials">🎲 Sortear letras especiales</button>' : '') +
+          '<button class="btn btn-ghost" data-action="f1-reset">↺ Reiniciar Fase 1</button>' +
+        '</div></div>';
+    }
+    if (f.stage === 'reading') {
+      const p = f.pending;
+      const L = letraAt(p.letter);
+      const info = typeInfo(p.type);
+      const team = teamById(p.teamId);
+      const pts = p.type === 'dorada' ? 150 : p.type === 'bomba' ? 200 : 100;
+      const failLabel = p.type === 'bomba' ? 'Fallo / tiempo (−50)' : 'Fallo / tiempo (0)';
+      const passLabel = p.type === 'bomba' ? 'Pasó (−25)' : 'Pasó (0)';
+      return bannerHTML('Responde', team, '<span class="chip ' + info.chip + '">' + info.icon + ' ' + esc(info.label) + '</span><span class="chip">Letra ' + esc(p.letter) + '</span>') +
+        '<div class="q-text">' + esc(L.a) + '</div>' +
+        (p.showAnswer ? answerBox(L.ra) : '') +
+        '<div class="hint-box">' + info.rule + '</div>' +
+        '<div class="btn-row"><button class="btn btn-blue" data-action="f1-timer">⏱ Iniciar 10 s</button><button class="btn btn-ghost btn-sm" data-action="f1-answer-toggle">' + (p.showAnswer ? 'Ocultar respuesta' : '👁 Ver respuesta') + '</button></div>' +
+        '<div class="divider"></div>' +
+        '<div class="btn-row"><button class="btn btn-ok btn-xl" data-action="f1-ok">✅ Acierto (+' + pts + ')</button><button class="btn btn-bad" data-action="f1-fail">' + failLabel + '</button><button class="btn btn-warn" data-action="f1-pass">' + passLabel + '</button></div>';
+    }
+    if (f.stage === 'rebound') {
+      const p = f.pending;
+      const L = letraAt(p.letter);
+      const id = f1ReboundCurrent();
+      const team = standingTeam(id);
+      const secs = p.reboundIdx === 0 ? 5 : 3;
+      return '<p class="msg-box warn">' + esc(p.message) + '</p>' +
+        '<div class="q-text small-q">' + esc(L.a) + '</div>' +
+        '<div class="rebound-box"><div class="rb-title">🔁 Rebote · ' + (p.reboundIdx === 0 ? 'primer intento (5 s)' : 'segundo intento (3 s)') + ' · +' + p.reboundPoints + ' puntos</div>' +
+        '<div>Responde: <b>' + esc(team ? team.name : '') + '</b></div>' +
+        '<div class="btn-row"><button class="btn btn-blue" data-action="f1-rebound-timer">⏱ Iniciar ' + secs + ' s</button><button class="btn btn-ok" data-action="f1-rebound-hit">✅ +' + p.reboundPoints + ' para ' + esc(team ? team.name : '') + '</button><button class="btn btn-ghost" data-action="f1-rebound-miss">❌ No acierta / pasa</button></div>' +
+        '<small class="muted">Si falla este equipo, pasa al siguiente. Máximo 2 intentos. La respuesta no se muestra hasta que termine el rebote.</small></div>';
+    }
+    if (f.stage === 'result') {
+      const p = f.pending;
+      const L = letraAt(p.letter);
+      return '<p class="msg-box ' + (p.result === 'ok' ? 'ok' : 'warn') + '">' + esc(p.message) + '</p>' +
+        '<div class="q-text small-q">' + esc(L.a) + '</div>' + answerBox(L.ra) +
+        '<div class="btn-row"><button class="btn btn-primary btn-xl" data-action="f1-next">Siguiente turno →</button></div>';
+    }
+    return '';
+  }
+  function standingTeam(id) { return teamById(id); }
+  function renderF1() {
+    ensureF1();
+    const v = $('#view-fase1');
+    v.innerHTML = '<div class="phase-head"><div><div class="eyebrow">Fase 1 · 15 minutos</div><h1>Rosco relámpago</h1><div class="sub">27 letras · 10 segundos · letras especiales · rebote entre equipos</div></div>' +
+      '<div class="phase-actions"><button class="btn btn-ghost btn-sm" data-action="f1-reset">↺ Reiniciar Fase 1</button></div></div>' +
+      '<div class="phase-grid-2">' +
+        '<div class="card rosco-card">' + roscoHTML('f1') + f1LegendHTML() + f1OrderStrip() + '</div>' +
+        '<div class="card q-card">' + f1PanelHTML() + '</div>' +
+      '</div>';
+  }
+  function f1LegendHTML() {
+    const sp = S.f1.specials;
+    return '<div class="rosco-legend"><span class="chip gold">⭐ ' + esc(sp.dorada) + ' · dorada</span><span class="chip red">💣 ' + esc(sp.bomba) + ' · bomba</span><span class="chip">🖤 ' + esc(sp.carbon) + ' · carbón</span></div>';
+  }
+
+  // ------------------------------------------------------------------
+  // FASE 2
+  // ------------------------------------------------------------------
+  function ensureF2() {
+    if (S.f2) return;
+    S.f2 = { round: 1, totalRounds: S.teams.length >= 6 ? 6 : 5 };
+    save();
+  }
+  function f2Stations() { return S.teams.length >= 6 ? 6 : 5; }
+  function f2RetoInfo(n) {
+    const r = DATA.retos.find(x => x.n === Number(n));
+    if (!r) return;
+    const body = '<h4>Materiales</h4><p>' + esc(r.materiales) + '</p>' +
+      '<h4>Tiempo máximo</h4><p>' + esc(r.tiempo) + '</p>' +
+      '<h4>Paso a paso</h4><ol>' + r.pasos.map(p => '<li>' + esc(p) + '</li>').join('') + '</ol>' +
+      '<h4>Roles para que participen todos</h4><p>' + esc(r.roles) + '</p>' +
+      '<h4>Puntuación (máx. 50)</h4><table class="table"><tbody>' + r.puntuacion.map(x => '<tr><td>' + esc(x[0]) + '</td><td class="num">+' + x[1] + '</td></tr>').join('') + '<tr><td><b>Total máximo</b></td><td class="num"><b>' + r.puntuacion.reduce((a, b) => a + b[1], 0) + '</b></td></tr></tbody></table>' +
+      '<h4>Regla de oro</h4><p>' + esc(r.regla_oro) + '</p>' +
+      '<h4>Adaptación</h4><p>' + esc(r.adaptacion) + '</p>' +
+      '<h4>Tarjetas</h4><p>' + r.tarjetas.map(t => '«' + esc(t) + '»').join(' · ') + '</p>';
+    openModal('Reto ' + r.n + ' · ' + r.nombre + ' ' + r.icono, body, [{ label: 'Cerrar', cls: 'btn-primary' }]);
+  }
+  function renderF2() {
+    ensureF2();
+    const f = S.f2;
+    const stations = f2Stations();
+    const totalRounds = f.totalRounds;
+    const v = $('#view-fase2');
+    const rotationRows = [];
+    for (let r = 1; r <= totalRounds; r++) {
+      const cells = S.teams.map((t, i) => '<td>Est. ' + (((i + r - 1) % stations) + 1) + '</td>').join('');
+      rotationRows.push('<tr class="' + (r === f.round ? 'current' : '') + '"><td><b>Ronda ' + r + '</b></td>' + cells + '</tr>');
+    }
+    const nameHeaders = S.teams.map(t => '<th>' + esc(t.name) + '</th>').join('');
+    v.innerHTML =
+      '<div class="phase-head"><div><div class="eyebrow">Fase 2 · 20 minutos</div><h1>El circuito de las 6 risas</h1><div class="sub">' + S.teams.length + ' equipos · ' + stations + ' estaciones · ' + totalRounds + ' rondas de 3 minutos · cada reto vale hasta 50 puntos</div></div>' +
+      '<div class="phase-actions"><button class="btn btn-ghost btn-sm" data-action="go-fase1">← Fase 1</button> <button class="btn btn-ghost btn-sm" data-action="go-fase3">Fase 3 →</button></div></div>' +
+      '<div class="f2-top">' +
+        '<div class="card f2-timer-card">' +
+          '<div class="row between"><div><div class="eyebrow">Cronómetro de estaciones</div><h2 style="margin:0">Ronda ' + f.round + ' de ' + totalRounds + '</h2></div><span class="chip green">Nivel de ruido 1-2</span></div>' +
+          '<p class="muted">Pulsa para arrancar el tiempo de la ronda. La campana o el pitido avisa del cambio de estación. Cada equipo avanza en sentido horario.</p>' +
+          '<div class="btn-row"><button class="btn btn-primary btn-xl" data-action="f2-timer-3">⏱ Iniciar ronda (3:00)</button><button class="btn btn-ghost" data-action="f2-next-round">' + (f.round >= totalRounds ? 'Circuito terminado → Fase 3' : 'Siguiente ronda →') + '</button></div>' +
+          '<div class="timer-presets mt-s"><span class="small muted" style="align-self:center">Atajos:</span><button class="btn btn-ghost btn-sm" data-action="f2-timer-45">0:45 preparar anuncio</button><button class="btn btn-ghost btn-sm" data-action="f2-timer-20">0:20 anuncio</button><button class="btn btn-ghost btn-sm" data-action="f2-timer-12">0:12 uvas</button></div>' +
+          '<div class="hint-box"><b>Reto 6:</b> ' + (S.teams.length >= 6 ? 'con 6 equipos es la estación 6 y se hace en la ronda correspondiente.' : 'con 4-5 equipos se hace al final como «función de anuncios»: todos preparan a la vez (45 s) y actúan por orden inverso (20 s cada uno).') + '</div>' +
+          (S.teams.length <= 5 ? '<div class="btn-row"><button class="btn btn-warn" data-action="f2-timer-45">1) Preparar (0:45)</button><button class="btn btn-ok" data-action="f2-timer-20">2) Actuar (0:20)</button></div>' : '') +
+        '</div>' +
+        '<div class="card">' +
+          '<h2>🔁 Rotación de equipos</h2>' +
+          '<p class="small muted">Cada 3 minutos, la campana manda: cambiad a la estación siguiente. Los tiempos de lectura y puntuación van dentro de los 3 minutos.</p>' +
+          '<div class="rotation-wrap"><table class="table"><thead><tr><th>Ronda</th>' + nameHeaders + '</tr></thead><tbody>' + rotationRows.join('') + '</tbody></table></div>' +
+          (S.teams.length <= 5 ? '<p class="small muted mt-s">Las estaciones 1-5 son los retos 1-5. El reto 6 (Anuncia tu juguete) se hace al final con todos los equipos a la vez.</p>' : '<p class="small muted mt-s">Las estaciones 1-6 son los retos 1-6. Cada equipo pasa por las seis.</p>') +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="row between"><div><div class="eyebrow">Los 6 retos</div><h2 style="margin:0">Pulsa un reto para ver sus instrucciones completas</h2></div><span class="chip gold">Máx. 300 puntos por equipo</span></div>' +
+        '<div class="retos-grid">' + DATA.retos.map(r =>
+          '<button type="button" class="reto-card" data-action="reto-info" data-reto="' + r.n + '">' +
+            '<div class="rt-top"><span class="rt-num">Reto ' + r.n + '</span><span class="rt-icon">' + r.icono + '</span></div>' +
+            '<h3>' + esc(r.nombre) + '</h3><div class="rt-gancho">' + esc(r.gancho) + '</div>' +
+            '<div class="rt-meta">' + esc(r.tiempo.split('(')[0].trim()) + ' · hasta 50 pts · ver instrucciones →</div>' +
+          '</button>'
+        ).join('') + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>📝 Registrar puntos de la Fase 2</h2>' +
+        '<p class="small muted">Cada equipo suma hasta 50 puntos por reto (máximo 300). Anota aquí el total de su hoja de ruta al terminar el circuito.</p>' +
+        '<div class="f2-scores">' + S.teams.map(t =>
+          '<div class="f2-score-row"><span class="team-dot" style="background:' + esc(t.color) + '"></span><span class="nm">' + esc(t.name) + '</span>' +
+          '<input type="number" id="f2score-' + t.id + '" min="0" max="300" step="10" value="' + (Number(t.scores[2]) || 0) + '" aria-label="Puntos Fase 2 de ' + esc(t.name) + '"></div>'
+        ).join('') + '</div>' +
+        '<div class="btn-row mt"><button class="btn btn-primary btn-xl" data-action="f2-save">Guardar puntos de la Fase 2</button><button class="btn btn-ghost" data-action="go-fase3">Ir a la Fase 3 →</button></div>' +
+        '<p class="small muted mt-s">El equipo con más puntos en esta fase (o los empatados) recibe un Comodín de pista extra para la Fase 3: es el «premio de la risa».</p>' +
+      '</div>';
+  }
+  function f2SaveScores() {
+    let changed = 0;
+    S.teams.forEach(t => {
+      const inp = $('#f2score-' + t.id);
+      if (!inp) return;
+      const val = clamp(Math.round(Number(inp.value) || 0), 0, 300);
+      if (val !== t.scores[2]) changed++;
+      t.scores[2] = val;
+    });
+    save(); renderF2(); renderScoreboard();
+    const bestF2 = Math.max.apply(null, S.teams.map(t => Number(t.scores[2]) || 0));
+    const tied = S.teams.filter(t => (Number(t.scores[2]) || 0) === bestF2 && bestF2 > 0);
+    toast('Puntos de la Fase 2 guardados.' + (tied.length ? ' Premio de la risa (pista extra): ' + tied.map(t => t.name).join(', ') + '.' : ''));
+  }
+  function f2NextRound() {
+    const f = S.f2;
+    if (f.round >= f.totalRounds) { stopTimer(); setView('fase3'); return; }
+    f.round += 1; stopTimer(); save(); renderF2();
+    if (S.sound) { try { beep(); } catch (e) {} }
+  }
+
+  // ------------------------------------------------------------------
+  // FASE 3
+  // ------------------------------------------------------------------
+  function newF3() {
+    const asc = rankingAsc();
+    const min = minTotal();
+    const tiedLast = S.teams.filter(t => total(t) === min);
+    const remontada = tiedLast[Math.floor(Math.random() * tiedLast.length)];
+    return {
+      round: 0, order: asc.map(t => t.id), turnIdx: 0, used: {}, skipNext: {},
+      remontadaTeam: remontada.id, remontadaUsed: false,
+      stage: 'start', activeLetter: null, pending: null, forcedTeam: null, double: false, cambio: null,
+      chaosUsed: false, justBlocked: false, blockedFrom: null, cambiosUsados: [], showHint: false
+    };
+  }
+  function ensureF3() {
+    if (S.f3) return;
+    S.f3 = newF3();
+    f3BeginTurn(false);
+    save();
+  }
+  function f3Active() {
+    const f = S.f3;
+    if (!f || f.stage === 'done' || f.round > 1) return null;
+    return teamById(f.order[f.turnIdx]);
+  }
+  function f3BeginTurn(doSave) {
+    const f = S.f3;
+    f.pending = null; f.activeLetter = null; f.forcedTeam = null; f.double = false; f.cambio = null;
+    f.chaosUsed = false; f.justBlocked = false; f.blockedFrom = null; f.showHint = false;
+    if (f.round >= 2) { f.stage = 'done'; }
+    else {
+      const id = f.order[f.turnIdx];
+      f.stage = f.skipNext[id] ? 'skipped' : 'start';
+    }
+    if (doSave !== false) save();
+  }
+  function f3Question(f) {
+    if (f.cambio) return { q: f.cambio.q, r: f.cambio.r, pista: f.cambio.pista, id: f.cambio.id, kind: 'cambio' };
+    const L = letraAt(f.activeLetter);
+    return { q: L.b, r: L.rb, pista: L.pb, id: L.letra, kind: 'b' };
+  }
+  function f3Reset(confirmIt) {
+    const doReset = () => {
+      stopTimer();
+      S.teams.forEach(t => { t.scores[3] = 0; });
+      S.f3 = null;
+      ensureF3();
+      save(); renderF3(); renderScoreboard();
+      toast('Fase 3 reiniciada.');
+    };
+    if (confirmIt) confirmModal('Reiniciar Fase 3', 'Se pondrán a cero los puntos de la Fase 3, se barajará el orden y se repartirán de nuevo los comodines de remontada. Las cartas físicas se recogen y se reparten otra vez.', doReset, { danger: true, yesLabel: 'Sí, reiniciar Fase 3' });
+    else doReset();
+  }
+  function f3Robo() {
+    const f = S.f3;
+    if (!f || f.stage !== 'start' || f.chaosUsed) return;
+    const active = f3Active();
+    const target = leaderAfter(active.id);
+    if (!target) { toast('No hay otro equipo al que robar.'); return; }
+    const amount = Math.min(50, total(target));
+    if (amount <= 0) { toast(esc(target.name) + ' no tiene puntos que robar. La carta no se gasta.'); return; }
+    confirmModal('🍬 Robo de polvorones',
+      '¿Jugar la carta? <b>' + esc(active.name) + '</b> robará <b>' + amount + ' puntos</b> a <b>' + esc(target.name) + '</b>, el rival con más puntos al que puede robar.<br><br><span class="small muted">Pulsa «Cancelar» si el objetivo usa Escudo de acebo: la carta se gasta y el turno sigue sin otra carta de caos (pasa directamente a leer la pregunta).</span>',
+      () => {
+        addScore(target.id, 3, -amount);
+        addScore(active.id, 3, amount);
+        f.chaosUsed = true;
+        save(); renderF3(); renderScoreboard();
+        toast('Robo de polvorones: −' + amount + ' para ' + target.name + ' y +' + amount + ' para ' + active.name + '.');
+      }, { yesLabel: 'Sí, robar ' + amount + ' puntos' });
+  }
+  function f3ApagonTargets() {
+    const f = S.f3;
+    if (!f) return [];
+    const active = f3Active();
+    const min = minTotal();
+    return S.teams.filter(t => t.id !== active.id && total(t) !== min && !f.skipNext[t.id]);
+  }
+  function f3Apagon() {
+    const f = S.f3;
+    if (!f || f.stage !== 'start' || f.round !== 0 || f.chaosUsed) return;
+    const targets = f3ApagonTargets();
+    if (!targets.length) { toast('No hay ningún rival al que se pueda apagar ahora mismo.'); return; }
+    const body = '<p>Elige el equipo rival que perderá su próximo turno. No puede ser el último clasificado ni un equipo que ya haya perdido un turno.</p>' +
+      '<div class="target-grid">' + targets.map(t => '<button type="button" class="btn btn-ghost" data-target-apagon="' + t.id + '">' + esc(t.name) + ' · ' + fmt(total(t)) + ' pts</button>').join('') + '</div>' +
+      '<p class="small muted mt-s">Si el objetivo usa Escudo de acebo, podrás cancelar en el paso siguiente.</p>';
+    openModal('🔌 Apagón navideño · elige objetivo', body, [{ label: 'Cancelar', cls: 'btn-ghost' }]);
+    $$('[data-target-apagon]', $('#modalBody')).forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = teamById(btn.dataset.targetApagon);
+        closeModal();
+        confirmModal('🔌 Apagón navideño contra ' + esc(target.name),
+          '<b>' + esc(target.name) + '</b> perderá su próximo turno. Tú seguirás respondiendo tu pregunta con normalidad, pero ya no podrás usar otra carta de caos en este turno.<br><br><span class="small muted">Pulsa «Cancelar» si el objetivo usa Escudo de acebo: la carta se gasta y el turno sigue sin otra carta de caos (pasa directamente a leer la pregunta).</span>',
+          () => {
+            f.skipNext[target.id] = true;
+            f.chaosUsed = true;
+            save(); renderF3();
+            toast('Apagón navideño: ' + target.name + ' pierde su próximo turno.');
+          }, { yesLabel: 'Sí, apagar su turno' });
+      });
+    });
+  }
+  function f3Block() {
+    const f = S.f3;
+    if (!f || f.stage !== 'letter' || f.chaosUsed || f.justBlocked) return;
+    const old = f.activeLetter;
+    confirmModal('📜 ¡Letra en huelga!',
+      '¿Un equipo rival bloquea la letra <b>' + esc(old) + '</b>? La letra quedará tachada y quien juega la carta elegirá la letra de reemplazo en el rosco. Después, el equipo activo responderá la nueva letra sin más cartas de caos.<br><br><span class="small muted">Pulsa «Cancelar» si el equipo activo usa Escudo de acebo: la carta se gasta y el turno sigue sin otra carta de caos (pulsa «Leer pregunta normal»).</span>',
+      () => {
+        f.used[old] = true;
+        f.blockedFrom = old;
+        f.activeLetter = null;
+        f.stage = 'replacement';
+        save(); renderF3();
+        toast('Letra ' + old + ' bloqueada. Elige la letra de reemplazo en el rosco.');
+      }, { yesLabel: 'Sí, bloquear la letra ' + old });
+  }
+  function f3ChooseReplacement(letter) {
+    const f = S.f3;
+    if (!f || f.stage !== 'replacement' || f.used[letter]) return;
+    f.activeLetter = letter;
+    f.justBlocked = true;
+    f.chaosUsed = true;
+    f.stage = 'letter';
+    save(); renderF3();
+  }
+  function f3Double() {
+    const f = S.f3;
+    if (!f || f.stage !== 'letter' || f.chaosUsed || f.justBlocked) return;
+    f.double = true; f.chaosUsed = true; f.stage = 'reading';
+    save(); renderF3();
+  }
+  function f3Cambio() {
+    const f = S.f3;
+    if (!f || f.stage !== 'letter' || f.chaosUsed || f.justBlocked) return;
+    const avail = DATA.cambio.filter(c => f.cambiosUsados.indexOf(c.id) === -1);
+    const pool = avail.length ? avail : DATA.cambio;
+    const q = pool[Math.floor(Math.random() * pool.length)];
+    f.cambio = q;
+    if (f.cambiosUsados.indexOf(q.id) === -1) f.cambiosUsados.push(q.id);
+    f.double = false; f.forcedTeam = null; f.chaosUsed = true; f.stage = 'reading';
+    save(); renderF3();
+    toast('Cambio de guion: ' + q.id + '. Sin rebote.');
+  }
+  function f3Read() {
+    const f = S.f3;
+    if (!f || f.stage !== 'letter') return;
+    f.stage = 'reading';
+    save(); renderF3();
+  }
+  function f3Responde() {
+    const f = S.f3;
+    if (!f || f.stage !== 'letter' || f.chaosUsed || f.justBlocked) return;
+    const active = f3Active();
+    const targets = targetListExcept([active.id], true);
+    if (!targets.length) { toast('No hay ningún rival al que obligar a responder.'); return; }
+    const body = '<p>Elige el equipo rival que responderá tu pregunta. No puede ser el último clasificado.</p>' +
+      '<div class="target-grid">' + targets.map(t => '<button type="button" class="btn btn-ghost" data-target-responde="' + t.id + '">' + esc(t.name) + ' · ' + fmt(total(t)) + ' pts</button>').join('') + '</div>' +
+      '<p class="small muted mt-s">Si acierta: +100 para ti. Si falla o pasa: −25 para el equipo obligado y 0 para ti. Después hay rebote entre los demás.</p>';
+    openModal('🙋 ¡Responde tú! · elige rival', body, [{ label: 'Cancelar', cls: 'btn-ghost' }]);
+    $$('[data-target-responde]', $('#modalBody')).forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = teamById(btn.dataset.targetResponde);
+        closeModal();
+        confirmModal('🙋 ¡Responde tú! contra ' + esc(target.name),
+          '<b>' + esc(target.name) + '</b> responderá a tu pregunta en tu lugar. Si acierta, sumas +100; si falla o pasa, ese equipo pierde 25 puntos y tú sumas 0.<br><br><span class="small muted">Pulsa «Cancelar» si el objetivo usa Escudo de acebo: la carta se gasta y el turno sigue sin otra carta de caos (pasa directamente a leer la pregunta).</span>',
+          () => {
+            f.forcedTeam = target.id;
+            f.chaosUsed = true;
+            f.stage = 'reading';
+            save(); renderF3();
+            toast('¡Responde tú! ' + target.name + ' responderá por ' + active.name + '.');
+          }, { yesLabel: 'Sí, obligar a responder' });
+      });
+    });
+  }
+  function f3ReboundQueue(turnIdx, excludeIds) {
+    const f = S.f3;
+    const n = f.order.length;
+    const queue = [];
+    for (let step = 1; step < n && queue.length < 2; step++) {
+      const id = f.order[(turnIdx + step) % n];
+      if (excludeIds.indexOf(id) === -1) queue.push(id);
+    }
+    return queue;
+  }
+  function f3TimerStart() {
+    const f = S.f3;
+    if (!f || f.stage !== 'reading') return;
+    const forced = f.forcedTeam ? teamName(f.forcedTeam) : teamName(f3Active().id);
+    startTimer(10, (f.double ? 'Doble · ' : '') + '10 s · ' + forced, () => toast('¡Tiempo agotado! Pulsa «Fallo / tiempo» si no han respondido.'));
+  }
+  function f3Result(result) {
+    const f = S.f3;
+    if (!f || f.stage !== 'reading') return;
+    const active = f3Active();
+    const q = f3Question(f);
+    const forcedId = f.forcedTeam || null;
+    stopTimer();
+    let rebound = false, points = 50, message = '';
+    const base = { question: q, activeId: active.id, forcedId: forcedId, double: !!f.double, kind: q.kind, remontadaApplied: false };
+    if (result === 'ok') {
+      let pts;
+      if (forcedId) { pts = 100; addScore(active.id, 3, pts); message = teamName(forcedId) + ' acierta por ti: +100 para ' + active.name + '.'; }
+      else { pts = f.double ? 200 : 100; addScore(active.id, 3, pts); message = '¡Acierto de ' + active.name + '! +' + pts + ' puntos.'; }
+      f.used[f.activeLetter] = true;
+      f.pending = Object.assign(base, { result: 'ok', message: message, showAnswer: true, reboundWinner: null });
+      f.stage = 'result';
+    } else {
+      if (forcedId) {
+        addScore(forcedId, 3, -25);
+        message = teamName(forcedId) + ' falla o pasa: −25 para ' + teamName(forcedId) + '; ' + active.name + ' suma 0.';
+        rebound = true; points = 50;
+      } else if (q.kind === 'cambio') {
+        message = active.name + ' falla o pasa. 0 puntos. «Cambio de guion» no tiene rebote.';
+      } else {
+        if (f.double) { addScore(active.id, 3, -50); message = active.name + ' falla o pasa con «Doble Navidad»: −50 puntos.'; points = 100; }
+        else { message = active.name + ' falla o pasa. 0 puntos.'; points = 50; }
+        rebound = true;
+      }
+      f.used[f.activeLetter] = true;
+      if (rebound) {
+        const exclude = forcedId ? [active.id, forcedId] : [active.id];
+        const queue = f3ReboundQueue(f.turnIdx, exclude);
+        if (queue.length) {
+          f.pending = Object.assign(base, { result: result, message: message, showAnswer: false, reboundQueue: queue, reboundIdx: 0, reboundPoints: points, reboundWinner: null });
+          f.stage = 'rebound';
+        } else {
+          message += ' No quedan equipos para el rebote.';
+          f.pending = Object.assign(base, { result: result, message: message, showAnswer: true, reboundWinner: null });
+          f.stage = 'result';
+        }
+      } else {
+        f.pending = Object.assign(base, { result: result, message: message, showAnswer: true, reboundWinner: null });
+        f.stage = 'result';
+      }
+    }
+    save(); renderF3(); renderScoreboard();
+  }
+  function f3ReboundCurrent() {
+    const p = S.f3 && S.f3.pending;
+    if (!p || !p.reboundQueue) return null;
+    return p.reboundQueue[p.reboundIdx] || null;
+  }
+  function f3ReboundTimer() {
+    const id = f3ReboundCurrent();
+    if (!id) return;
+    const secs = S.f3.pending.reboundIdx === 0 ? 5 : 3;
+    startTimer(secs, 'Rebote · ' + teamName(id), () => toast('¡Tiempo de rebote!'));
+  }
+  function f3ReboundHit() {
+    const f = S.f3, p = f.pending;
+    const id = f3ReboundCurrent();
+    if (!id || f.stage !== 'rebound') return;
+    stopTimer();
+    const pts = p.reboundPoints;
+    addScore(id, 3, pts);
+    p.reboundWinner = id; p.reboundWinPoints = pts;
+    p.message += ' ' + teamName(id) + ' acierta el rebote y suma +' + pts + '.';
+    p.showAnswer = true; f.stage = 'result';
+    save(); renderF3(); renderScoreboard();
+  }
+  function f3ReboundMiss() {
+    const f = S.f3, p = f.pending;
+    if (!p || f.stage !== 'rebound') return;
+    stopTimer();
+    p.reboundIdx += 1;
+    if (p.reboundIdx >= p.reboundQueue.length) {
+      p.message += ' Nadie acierta el rebote.';
+      p.showAnswer = true; f.stage = 'result';
+    }
+    save(); renderF3();
+  }
+  function f3Remontada() {
+    const f = S.f3, p = f.pending;
+    if (!f || f.stage !== 'result' || !p || p.result !== 'ok') return;
+    if (p.activeId !== f.remontadaTeam || f.remontadaUsed || p.double || p.forcedId || p.remontadaApplied) return;
+    addScore(p.activeId, 3, 50);
+    f.remontadaUsed = true;
+    p.remontadaApplied = true;
+    p.message += ' 🚀 Comodín de remontada: +50 extra para ' + teamName(p.activeId) + '.';
+    save(); renderF3(); renderScoreboard();
+    toast('Comodín de remontada aplicado: +50 extra.');
+  }
+  function f3NextTurn() {
+    const f = S.f3;
+    f.turnIdx += 1;
+    if (f.turnIdx >= S.teams.length) {
+      if (f.round === 0) {
+        f.round = 1;
+        f.order = rankingAsc().map(t => t.id);
+        f.turnIdx = 0;
+        f3BeginTurn(false);
+      } else {
+        f.stage = 'done';
+      }
+    } else {
+      f3BeginTurn(false);
+    }
+    stopTimer();
+    save(); renderF3(); renderScoreboard();
+  }
+  function f3Skip() {
+    const f = S.f3;
+    const active = f3Active();
+    if (!active) return;
+    delete f.skipNext[active.id];
+    f3NextTurn();
+  }
+  function f3OrderHTML() {
+    const f = S.f3;
+    const current = (f.stage !== 'done' && f.round < 2) ? f.order[f.turnIdx] : null;
+    return '<div class="order-strip"><span>Ronda ' + (f.round + 1) + ' de 2 · orden (de menos a más):</span>' + f.order.map(id => {
+      const t = teamById(id);
+      return '<span class="order-pill ' + (id === current ? 'current' : '') + '"><span class="dot" style="background:' + esc(t.color) + '"></span>' + esc(t.name) + (f.skipNext[id] ? ' ⏳' : '') + '</span>';
+    }).join('') + '</div>';
+  }
+  function f3LegendHTML() {
+    const f = S.f3;
+    const rem = teamById(f.remontadaTeam);
+    return '<div class="rosco-legend"><span class="chip purple">📜 Letra en huelga</span><span class="chip blue">🙋 Responde tú</span><span class="chip gold">✨ Doble Navidad</span><span class="chip">🎭 Cambio de guion</span><span class="chip red">🔌 Apagón</span><span class="chip green">🍬 Robo de polvorones</span><span class="chip ' + (f.remontadaUsed ? '' : 'gold') + '">🚀 Remontada: ' + esc(rem ? rem.name : '—') + (f.remontadaUsed ? ' (usada)' : '') + '</span></div>';
+  }
+  function f3PanelHTML() {
+    const f = S.f3;
+    const active = f3Active();
+    const info = function () {
+      const rem = teamById(f.remontadaTeam);
+      return '<details class="fold"><summary>🧩 Comodines y cartas de este turno</summary><ul class="note-list">' +
+        '<li><b>Comodín de pista:</b> 1 por equipo (y pista extra para el premio de la risa). El docente lee la pista de la pregunta.</li>' +
+        '<li><b>Escudo de acebo:</b> anula Robo, Letra en huelga, Responde tú o Apagón.</li>' +
+        '<li><b>Comodín de remontada:</b> ' + esc(rem ? rem.name : '—') + ' (equipo que empezó la fase último). +50 si acierta por sí mismo, una vez.</li>' +
+        '<li><b>Recuerda:</b> una carta de caos por turno. Si juegas Robo, Apagón, Letra en huelga, Responde tú, Cambio o Doble, ya no se juega otra carta de caos en ese turno (salvo Escudo).</li>' +
+        '</ul></details>';
+    };
+    if (f.stage === 'done') {
+      return '<div class="eyebrow">Fase 3 completada</div><h2>¡Rosco final superado!</h2>' +
+        '<p class="muted">Las cartas que no se hayan usado ya no valen puntos. Ahora todo se decide en las tres campanadas.</p>' + miniRanking() +
+        '<div class="btn-row mt"><button class="btn btn-primary btn-xl" data-action="go-fase4">Ir a la muerte súbita →</button><button class="btn btn-ghost" data-action="f3-reset">↺ Reiniciar Fase 3</button></div>';
+    }
+    if (!active) return '';
+    if (f.stage === 'skipped') {
+      return bannerHTML('Turno de', active, '<span class="chip red">🔌 Apagón</span>') +
+        '<div class="q-text" style="font-size:1.45rem">Este turno está apagado</div>' +
+        '<p class="msg-box warn">«Apagón navideño» ha dejado sin turno a ' + esc(active.name) + ' en esta ronda.</p>' +
+        '<p class="muted">No responde ahora, pero conserva su otra ronda y puede participar en los rebotes. Nadie queda eliminado.</p>' +
+        '<div class="btn-row"><button class="btn btn-primary btn-xl" data-action="f3-skip">Saltar turno y continuar →</button></div>' + info();
+    }
+    if (f.stage === 'start') {
+      const targets = f3ApagonTargets();
+      return bannerHTML('Turno de', active, '<span class="chip gold">Ronda ' + (f.round + 1) + ' de 2</span>') +
+        '<div class="q-text" style="font-size:1.42rem">Elige una letra del rosco</div>' +
+        '<p class="muted">Antes de elegir letra, el equipo puede jugar <b>una carta de inicio</b> si la tiene. Después elegirá letra en el rosco y podrá usar las cartas de pregunta.</p>' +
+        '<div class="btn-row">' +
+          '<button class="btn btn-warn" data-action="f3-robo" ' + (f.chaosUsed ? 'disabled' : '') + '>🍬 Robo de polvorones</button>' +
+          '<button class="btn btn-purple" data-action="f3-apagon" ' + (f.round !== 0 || f.chaosUsed || targets.length === 0 ? 'disabled' : '') + '>🔌 Apagón navideño</button>' +
+        '</div>' +
+        (f.chaosUsed ? '<p class="msg-box warn">Carta de inicio jugada. Elige letra: ya no se puede usar otra carta de caos en este turno (salvo Escudo).</p>' : '<p class="small muted">Si el equipo no juega carta de inicio, pulsa directamente una letra del rosco.</p>') +
+        info() +
+        '<div class="q-actions"><button class="btn btn-ghost btn-sm" data-action="f3-reset">↺ Reiniciar Fase 3</button></div>';
+    }
+    if (f.stage === 'replacement') {
+      return bannerHTML('Turno de', active, '<span class="chip purple">📜 Letra en huelga</span>') +
+        '<p class="msg-box warn">La letra <b>' + esc(f.blockedFrom) + '</b> ha sido bloqueada. Elige en el rosco la <b>letra de reemplazo</b>.</p>' +
+        '<p class="muted">La letra bloqueada ya cuenta como usada. La nueva letra se responde de forma normal, sin otras cartas de caos en este turno.</p>' + info();
+    }
+    if (f.stage === 'letter') {
+      const L = letraAt(f.activeLetter);
+      const canPlay = !f.chaosUsed && !f.justBlocked;
+      return bannerHTML('Turno de', active, '<span class="chip gold">Letra ' + esc(f.activeLetter) + '</span>') +
+        '<div class="q-text" style="font-size:1.5rem">Letra <span style="color:var(--gold2)">' + esc(f.activeLetter) + '</span> elegida</div>' +
+        (f.justBlocked ? '<p class="msg-box warn">Letra de reemplazo tras «Letra en huelga»: se responde normal, sin más cartas de caos.</p>' :
+          f.chaosUsed ? '<p class="msg-box warn">Carta de inicio jugada: se responde normal, sin más cartas de caos.</p>' :
+          '<p class="muted">Antes de leer la pregunta, decide si se juega alguna carta. Si no, pulsa «Leer pregunta normal».</p>') +
+        '<div class="btn-row"><button class="btn btn-primary btn-xl" data-action="f3-read">📖 ' + (canPlay ? 'Leer pregunta normal' : 'Leer pregunta') + '</button></div>' +
+        (canPlay ? '<div class="divider"></div><div class="small muted mb">Si el equipo tiene alguna de estas cartas, puede jugarla ahora:</div>' +
+          '<div class="btn-row">' +
+            '<button class="btn btn-purple btn-sm" data-action="f3-block">📜 Letra en huelga</button>' +
+            '<button class="btn btn-blue btn-sm" data-action="f3-responde">🙋 Responde tú</button>' +
+            '<button class="btn btn-warn btn-sm" data-action="f3-double">✨ Doble Navidad</button>' +
+            '<button class="btn btn-ghost btn-sm" data-action="f3-cambio">🎭 Cambio de guion</button>' +
+          '</div>' : '') + info();
+    }
+    if (f.stage === 'reading') {
+      const q = f3Question(f);
+      const forced = f.forcedTeam ? teamById(f.forcedTeam) : null;
+      let chips = '';
+      if (q.kind === 'cambio') chips += '<span class="chip purple">🎭 Cambio de guion · ' + esc(q.id) + '</span>';
+      else chips += '<span class="chip gold">Pregunta B · Letra ' + esc(f.activeLetter) + '</span>';
+      if (f.double) chips += '<span class="chip red">✨ Doble Navidad</span>';
+      if (forced) chips += '<span class="chip blue">🙋 Responde: ' + esc(forced.name) + '</span>';
+      const rule = q.kind === 'cambio'
+        ? 'Cambio de guion: acierto +100; fallo o paso 0; <b>sin rebote</b>.'
+        : forced
+          ? '¡Responde tú!: si ' + esc(forced.name) + ' acierta, +100 para ' + esc(active.name) + '; si falla o pasa, −25 para ' + esc(forced.name) + '. Luego hay rebote entre los demás.'
+          : f.double
+            ? 'Doble Navidad: acierto +200; fallo o paso −50; si queda libre, el rebote vale +100 para los rivales.'
+            : 'Acierto +100. Fallo o paso: 0 y la pregunta va al rebote (+50, máximo 2 intentos).';
+      return bannerHTML(forced ? 'Responde por ' + active.name : 'Responde', forced || active, chips) +
+        '<div class="q-text' + (q.q.length > 150 ? ' small-q' : '') + '">' + esc(q.q) + '</div>' +
+        (f.showHint ? '<div class="hint-box"><b>Pista:</b> ' + esc(q.pista) + '</div>' : '') +
+        '<div class="hint-box">' + rule + '</div>' +
+        '<div class="btn-row"><button class="btn btn-blue" data-action="f3-timer">⏱ Iniciar 10 s</button><button class="btn btn-ghost btn-sm" data-action="f3-hint">' + (f.showHint ? 'Ocultar pista' : '🧩 Ver pista (comodín)') + '</button></div>' +
+        '<div class="divider"></div>' +
+        (forced
+          ? '<div class="btn-row"><button class="btn btn-ok btn-xl" data-action="f3-ok">✅ Acierta ' + esc(forced.name) + ' (+100 para ' + esc(active.name) + ')</button><button class="btn btn-bad" data-action="f3-fail">❌ Falla o pasa ' + esc(forced.name) + ' (−25 para ' + esc(forced.name) + ')</button></div>'
+          : '<div class="btn-row"><button class="btn btn-ok btn-xl" data-action="f3-ok">✅ Acierto (+' + (f.double ? 200 : 100) + ')</button><button class="btn btn-bad" data-action="f3-fail">❌ Fallo / tiempo (' + (f.double ? '−50' : '0') + ')</button><button class="btn btn-warn" data-action="f3-pass">⏭️ Pasó (' + (f.double ? '−50' : '0') + ')</button></div>');
+    }
+    if (f.stage === 'rebound') {
+      const p = f.pending;
+      const id = f3ReboundCurrent();
+      const team = teamById(id);
+      const secs = p.reboundIdx === 0 ? 5 : 3;
+      return '<p class="msg-box warn">' + esc(p.message) + '</p>' +
+        '<div class="q-text small-q">' + esc(p.question.q) + '</div>' +
+        '<div class="rebound-box"><div class="rb-title">🔁 Rebote · ' + (p.reboundIdx === 0 ? 'primer intento (5 s)' : 'segundo intento (3 s)') + ' · +' + p.reboundPoints + ' puntos</div>' +
+        '<div>Responde: <b>' + esc(team ? team.name : '') + '</b></div>' +
+        '<div class="btn-row"><button class="btn btn-blue" data-action="f3-rebound-timer">⏱ Iniciar ' + secs + ' s</button><button class="btn btn-ok" data-action="f3-rebound-hit">✅ +' + p.reboundPoints + ' para ' + esc(team ? team.name : '') + '</button><button class="btn btn-ghost" data-action="f3-rebound-miss">❌ No acierta / pasa</button></div>' +
+        '<small class="muted">Máximo 2 intentos. El equipo activo no rebota' + (p.forcedId ? ' y el equipo obligado tampoco' : '') + '. La respuesta no se muestra hasta que termine el rebote.</small></div>';
+    }
+    if (f.stage === 'result') {
+      const p = f.pending;
+      const canRem = p.result === 'ok' && p.activeId === f.remontadaTeam && !f.remontadaUsed && !p.double && !p.forcedId && !p.remontadaApplied;
+      return '<p class="msg-box ' + (p.result === 'ok' ? 'ok' : 'warn') + '">' + esc(p.message) + '</p>' +
+        '<div class="q-meta">' + (p.kind === 'cambio' ? '<span class="chip purple">🎭 ' + esc(p.question.id) + '</span>' : '<span class="chip gold">Letra ' + esc(f.activeLetter) + '</span>') + (p.double ? '<span class="chip red">✨ Doble Navidad</span>' : '') + '</div>' +
+        '<div class="q-text small-q">' + esc(p.question.q) + '</div>' + answerBox(p.question.r) +
+        (canRem ? '<div class="rebound-box"><div class="rb-title">🚀 Comodín de remontada disponible</div><p class="small muted">' + esc(teamName(p.activeId)) + ' empezó la fase último y ha respondido por sí mismo. Puede sumar +50 extra una vez.</p><button class="btn btn-primary" data-action="f3-remontada">🚀 Usar remontada (+50)</button></div>' : '') +
+        (p.remontadaApplied ? '<p class="msg-box ok">🚀 Comodín de remontada aplicado: +50 extra.</p>' : '') +
+        '<div class="btn-row"><button class="btn btn-primary btn-xl" data-action="f3-next">Siguiente turno →</button></div>';
+    }
+    return '';
+  }
+  function renderF3() {
+    ensureF3();
+    const f = S.f3;
+    const v = $('#view-fase3');
+    v.innerHTML = '<div class="phase-head"><div><div class="eyebrow">Fase 3 · 15 minutos</div><h1>Rosco final con sabotaje</h1><div class="sub">Preguntas B nuevas · 2 cartas de caos por equipo · comodines · rebote sin eliminar a nadie</div></div>' +
+      '<div class="phase-actions"><button class="btn btn-ghost btn-sm" data-action="f3-reset">↺ Reiniciar Fase 3</button></div></div>' +
+      '<div class="phase-grid-2">' +
+        '<div class="card rosco-card">' + roscoHTML('f3') + f3LegendHTML() + f3OrderHTML() + '</div>' +
+        '<div class="card q-card">' + f3PanelHTML() + '</div>' +
+      '</div>';
+  }
+
+  // ------------------------------------------------------------------
+  // FASE 4
+  // ------------------------------------------------------------------
+  function newF4() {
+    return { step: 1, c1Hidden: false, c1Revealed: false, c1Awarded: {}, c2Revealed: false, c2Awarded: {}, uvaOrder: null, uvaIdx: 0, uvaCount: 0, uvaFinished: false };
+  }
+  function ensureF4() {
+    if (S.f4) return;
+    S.f4 = newF4();
+    save();
+  }
+  function f4Reset(confirmIt) {
+    const doReset = () => {
+      stopTimer();
+      S.teams.forEach(t => { t.scores[4] = 0; });
+      S.f4 = null;
+      ensureF4(); save(); renderF4(); renderScoreboard();
+      toast('Fase 4 reiniciada.');
+    };
+    if (confirmIt) confirmModal('Reiniciar Fase 4', 'Se pondrán a cero los puntos de la muerte súbita y se volverá a la Campanada 1. Las fases anteriores no se modifican.', doReset, { danger: true, yesLabel: 'Sí, reiniciar Fase 4' });
+    else doReset();
+  }
+  function f4SetStep(step) {
+    const f = S.f4;
+    f.step = step;
+    if (step === 3 && !f.uvaOrder) {
+      f.uvaOrder = rankingAsc().map(t => t.id);
+      f.uvaIdx = 0; f.uvaCount = 0; f.uvaFinished = false;
+    }
+    stopTimer(); save(); renderF4();
+    try { window.scrollTo(0, 0); } catch (e) { /* sin ventana */ }
+  }
+  function f4MemTimer() {
+    startTimer(10, 'Memoriza la secuencia', () => {
+      S.f4.c1Hidden = true;
+      stopTimer(); save(); renderF4();
+      toast('¡Tiempo! Secuencia oculta.');
+    });
+  }
+  function f4HideC1() {
+    stopTimer();
+    S.f4.c1Hidden = true; save(); renderF4();
+  }
+  function f4Reveal(kind) {
+    const f = S.f4;
+    stopTimer();
+    if (kind === 'c1') f.c1Revealed = true; else f.c2Revealed = true;
+    save(); renderF4();
+  }
+  function f4ToggleAward(kind, teamId) {
+    const f = S.f4;
+    const map = kind === 'c1' ? f.c1Awarded : f.c2Awarded;
+    const pts = kind === 'c1' ? 100 : 200;
+    if (map[teamId]) { addScore(teamId, 4, -pts); delete map[teamId]; }
+    else { addScore(teamId, 4, pts); map[teamId] = true; }
+    save(); renderF4(); renderScoreboard();
+  }
+  function f4AwardHTML(kind, pts) {
+    const map = kind === 'c1' ? S.f4.c1Awarded : S.f4.c2Awarded;
+    return '<div class="award-grid"><div class="small muted">Marca los equipos que han acertado. Puedes desmarcar si te equivocas:</div>' +
+      S.teams.map(t => '<div class="award-row">' + teamDot(t) + '<span class="nm">' + esc(t.name) + '</span>' +
+        '<button class="btn btn-sm ' + (map[t.id] ? 'btn-ok' : 'btn-ghost') + '" data-action="f4-toggle-' + kind + '" data-team="' + t.id + '">' + (map[t.id] ? '✓ +' + pts + ' · quitar' : '+ ' + pts + ' pts') + '</button></div>').join('') + '</div>';
+  }
+  function f4OptionsHTML(c, revealed) {
+    return '<div class="options">' + c.opciones.map(o =>
+      '<div class="option ' + (revealed && o[0] === c.correcta ? 'correct' : '') + '"><span class="opt-letter">' + o[0] + '</span><span>' + esc(o[1]) + '</span></div>'
+    ).join('') + '</div>';
+  }
+  function f4StepHTML() {
+    const f = S.f4;
+    const c1 = DATA.final.c1, c2 = DATA.final.c2, c3 = DATA.final.c3, tie = DATA.final.tiebreak;
+    if (f.step === 1) {
+      if (!f.c1Hidden) {
+        return '<div class="card"><div class="eyebrow">Fase 4 · Campanada 1 · 100 puntos</div><h2>Memoria de luces</h2>' +
+          '<p>' + esc(c1.enunciado) + '</p>' +
+          '<div class="sequence">' + c1.emojis.map((e, i) => '<div class="seq-tile"><div class="em">' + e + '</div><div class="wd">' + esc(c1.secuencia[i]) + '</div></div>').join('') + '</div>' +
+          '<div class="btn-row"><button class="btn btn-primary btn-xl" data-action="f4-mem-timer">⏱ Iniciar 10 s para memorizar</button><button class="btn btn-ghost" data-action="f4-hide-c1">Ocultar secuencia ya</button></div>' +
+          '<p class="small muted mt-s">Cuando termine el tiempo (o pulses «Ocultar») la secuencia desaparecerá y aparecerán las opciones A/B/C.</p></div>';
+      }
+      return '<div class="card"><div class="eyebrow">Fase 4 · Campanada 1 · 100 puntos</div><h2>Memoria de luces</h2>' +
+        '<div class="q-text" style="font-size:1.3rem">' + esc(c1.titulo) + '</div>' + f4OptionsHTML(c1, f.c1Revealed) +
+        (!f.c1Revealed
+          ? '<p class="small muted mt-s">Los equipos debaten en voz baja y, a la señal, muestran su tarjeta A/B/C o 1/2/3 dedos. Cuando hayan decidido, pulsa «Mostrar respuesta».</p><div class="btn-row"><button class="btn btn-primary btn-xl" data-action="f4-reveal-c1">Mostrar respuesta y puntuar</button></div>'
+          : '<p class="msg-box ok mt">Respuesta correcta: <b>' + c1.correcta + '</b>. ' + esc(c1.explicacion) + '</p>' + f4AwardHTML('c1', 100) +
+            '<div class="btn-row mt"><button class="btn btn-primary btn-xl" data-action="f4-next">Siguiente campanada →</button><button class="btn btn-ghost btn-sm" data-action="f4-show-c1">↺ Volver a mostrar la secuencia</button></div>') +
+        '</div>';
+    }
+    if (f.step === 2) {
+      return '<div class="card"><div class="eyebrow">Fase 4 · Campanada 2 · 200 puntos</div><h2>Ingenio: el orden de los Reyes</h2>' +
+        '<div class="q-text">' + esc(c2.enunciado) + '</div>' + f4OptionsHTML(c2, f.c2Revealed) +
+        (!f.c2Revealed
+          ? '<p class="small muted mt-s">25 segundos para pensar en equipo y mostrar A/B/C. Cuando hayan decidido, pulsa «Mostrar respuesta».</p><div class="btn-row"><button class="btn btn-blue" data-action="f4-c2-timer">⏱ Iniciar 25 s</button><button class="btn btn-primary btn-xl" data-action="f4-reveal-c2">Mostrar respuesta y puntuar</button></div>'
+          : '<p class="msg-box ok mt">Respuesta correcta: <b>' + c2.correcta + '</b>. ' + esc(c2.explicacion) + '</p>' + f4AwardHTML('c2', 200) +
+            '<div class="btn-row mt"><button class="btn btn-primary btn-xl" data-action="f4-next">Siguiente campanada →</button></div>') +
+        '</div>';
+    }
+    if (f.step === 3) {
+      if (!f.uvaOrder) { f.uvaOrder = rankingAsc().map(t => t.id); f.uvaIdx = 0; f.uvaCount = 0; }
+      if (f.uvaIdx >= f.uvaOrder.length) { f.step = 4; save(); return f4StepHTML(); }
+      const team = teamById(f.uvaOrder[f.uvaIdx]);
+      const count = f.uvaCount;
+      const boxes = Array.from({ length: 12 }, (_, i) => '<div class="uva-box ' + (i < count ? 'filled' : '') + '">' + (i < count ? '🍇' : (i + 1)) + '</div>').join('');
+      return '<div class="card"><div class="uva-head"><div><div class="eyebrow">Fase 4 · Campanada 3 · hasta 300 puntos</div><h2>La carrera de las 12 uvas</h2></div><span class="chip gold">Equipo ' + (f.uvaIdx + 1) + ' de ' + f.uvaOrder.length + '</span></div>' +
+        '<p>' + esc(c3.enunciado) + '</p>' + bannerHTML('Turno de', team, '<span class="chip blue">' + (count * 25) + ' puntos conseguidos</span>') +
+        '<div class="btn-row mt"><button class="btn btn-blue btn-xl" data-action="f4-uva-timer">⏱ Iniciar 12 s</button></div>' +
+        '<p class="small muted">Pulsa «+1 palabra» por cada palabra válida y distinta que oigas. Si te equivocas, pulsa «Deshacer última».</p>' +
+        '<div class="uva-boxes">' + boxes + '</div>' +
+        (count >= 12 ? '<p class="msg-box ok">¡Pleno de las 12 uvas! +300 puntos para ' + esc(team.name) + '.</p>' : '') +
+        '<div class="btn-row"><button class="btn btn-ok btn-xl" data-action="f4-uva-add" ' + (count >= 12 ? 'disabled' : '') + '>+1 palabra (+25)</button>' +
+        '<button class="btn btn-ghost" data-action="f4-uva-undo" ' + (count <= 0 ? 'disabled' : '') + '>↶ Deshacer última</button>' +
+        '<button class="btn btn-primary btn-xl" data-action="f4-uva-next">' + (f.uvaIdx + 1 >= f.uvaOrder.length ? 'Terminar y ver campeón →' : 'Siguiente equipo →') + '</button></div>' +
+        '<details class="fold"><summary>Reglas de la carrera (para leer antes de empezar)</summary><ol>' + c3.reglas.map(r => '<li>' + esc(r) + '</li>').join('') + '</ol></details></div>';
+    }
+    const rank = rankingDesc();
+    const top = rank[0];
+    const tiedTop = top ? S.teams.filter(t => total(t) === total(top)) : [];
+    const podium = [rank[1], rank[0], rank[2]].filter(Boolean);
+    let html = '<div class="card"><div class="eyebrow">Fase 4 · Final</div><h2>¡Se acabaron las campanadas!</h2>';
+    if (tiedTop.length > 1) {
+      html += '<div class="winner-box"><div class="eyebrow">Empate en el primer puesto</div><h2>¡Muerte súbita de verdad!</h2><p>' + esc(joinNames(tiedTop.map(t => t.name))) + ' han empatado a ' + fmt(total(top)) + ' puntos. Hay que jugar el desempate.</p></div>' +
+        '<div class="card-soft mt"><h3>⚡ Desempate · duelo de palabras</h3><ol>' + tie.reglas.map(r => '<li>' + esc(r) + '</li>').join('') + '</ol>' +
+        '<div class="btn-row mt"><button class="btn btn-blue" data-action="f4-tie-timer">⏱ Iniciar duelo (5 s por turno)</button></div>' +
+        tie.reserva.map((q, i) => '<details class="fold"><summary>Pregunta de reserva R' + (i + 1) + '</summary><p>' + esc(q[0]) + '</p><p class="msg-box ok"><b>Respuesta:</b> ' + esc(q[1]) + '. ' + esc(q[2]) + '</p></details>').join('') +
+        '</div>';
+    } else {
+      html += '<div class="winner-box"><div style="font-size:2.2rem">🏆🎄🏆</div><div class="eyebrow">Campeón/a de la Liga Navideña del Caos</div><h2>' + esc(top ? top.name : '—') + '</h2><p class="muted">' + fmt(top ? total(top) : 0) + ' puntos · ¡Enhorabuena!</p></div>';
+    }
+    html += '<div class="podium">' + podium.map((t, i) => {
+      const realRank = rank.indexOf(t);
+      const cls = realRank === 0 ? 'p1' : realRank === 1 ? 'p2' : 'p3';
+      const medal = realRank === 0 ? '🥇' : realRank === 1 ? '🥈' : '🥉';
+      return '<div class="podium-card ' + cls + '"><div class="medal">' + medal + '</div><div class="p-label">' + (realRank + 1) + '.º puesto</div><div class="p-name">' + esc(t.name) + '</div><div class="p-score">' + fmt(total(t)) + '</div></div>';
+    }).join('') + '</div>';
+    html += '<h3 class="mt">Clasificación final</h3>' + miniRanking() +
+      '<div class="btn-row mt"><button class="btn btn-ghost" data-action="go-docente">📘 Ver guía y respuestas</button><button class="btn btn-ghost" data-action="f4-reset">↺ Reiniciar Fase 4</button><button class="btn btn-primary" data-action="reset-game">🔄 Nueva partida</button></div>' +
+      '<p class="small muted mt-s">Recuerda: el premio a la deportividad se decide con la rúbrica de observación, no con el marcador. ¡Aplauso para todos los equipos!</p></div>';
+    return html;
+  }
+  function renderF4() {
+    ensureF4();
+    const f = S.f4;
+    const v = $('#view-fase4');
+    const steps = [{ n: 1, label: '1 · Memoria' }, { n: 2, label: '2 · Ingenio' }, { n: 3, label: '3 · 12 uvas' }, { n: 4, label: '4 · Campeón' }];
+    const stepsHTML = '<div class="final-steps">' + steps.map(s => '<span class="step-pill ' + (f.step === s.n ? 'active' : f.step > s.n ? 'done' : '') + '">' + (f.step > s.n ? '✓ ' : '') + s.label + '</span>').join('') + '</div>';
+    v.innerHTML = '<div class="phase-head"><div><div class="eyebrow">Fase 4 · 5-10 minutos</div><h1>Muerte súbita navideña</h1><div class="sub">Tres campanadas: memoria (100) · ingenio (200) · velocidad (hasta 300). Todos los equipos juegan.</div></div>' +
+      '<div class="phase-actions"><button class="btn btn-ghost btn-sm" data-action="f4-reset">↺ Reiniciar Fase 4</button></div></div>' + stepsHTML + f4StepHTML();
+  }
+  function f4UvaTeam() {
+    const f = S.f4;
+    if (!f || !f.uvaOrder) return null;
+    return teamById(f.uvaOrder[f.uvaIdx]) || null;
+  }
+  function f4UvaAdd() {
+    const f = S.f4; const team = f4UvaTeam();
+    if (!team || f.uvaCount >= 12) return;
+    addScore(team.id, 4, 25); f.uvaCount += 1;
+    save(); renderF4(); renderScoreboard();
+  }
+  function f4UvaUndo() {
+    const f = S.f4; const team = f4UvaTeam();
+    if (!team || f.uvaCount <= 0) return;
+    addScore(team.id, 4, -25); f.uvaCount -= 1;
+    save(); renderF4(); renderScoreboard();
+  }
+  function f4UvaNext() {
+    const f = S.f4;
+    stopTimer();
+    f.uvaIdx += 1; f.uvaCount = 0;
+    if (f.uvaIdx >= f.uvaOrder.length) { f.uvaFinished = true; f.step = 4; }
+    save(); renderF4();
+    try { window.scrollTo(0, 0); } catch (e) { /* sin ventana */ }
+  }
+
+  // ------------------------------------------------------------------
+  // DOCENTE
+  // ------------------------------------------------------------------
+  function docTable(headers, rows) {
+    return '<div class="doc-table-wrap"><table class="doc-table"><thead><tr>' + headers.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  }
+  function renderDocente() {
+    const v = $('#view-docente');
+    const rowsA = DATA.letras.map(x => ['<b>' + x.letra + '</b>', esc(x.a), '<b>' + esc(x.ra) + '</b>']);
+    const rowsB = DATA.letras.map(x => ['<b>' + x.letra + '</b>', esc(x.b), '<b>' + esc(x.rb) + '</b>', esc(x.pb)]);
+    const rowsC = DATA.cambio.map(x => ['<b>' + x.id + '</b>', esc(x.q), '<b>' + esc(x.r) + '</b>', esc(x.pista)]);
+    const fin = DATA.final;
+    v.innerHTML =
+      '<div class="phase-head"><div><div class="eyebrow">Solo docente · no proyectar durante el juego</div><h1>Guía rápida y respuestas</h1><div class="sub">Todo el juego está también en GUIA_DOCENTE.md y en los PDFs imprimibles.</div></div></div>' +
+      '<div class="card"><div class="row between"><div><h2 style="margin:0">⚙️ Partida actual</h2><p class="small muted">Los nombres y el número de equipos se cambian en Inicio. Si reinicias, se conservan los nombres.</p></div>' +
+        '<div class="btn-row"><button class="btn btn-ghost" data-action="go-inicio">👥 Ir a Inicio</button><button class="btn btn-ghost" data-action="toggle-sound">' + (S.sound ? '🔊 Sonido: activado' : '🔇 Sonido: desactivado') + '</button><button class="btn btn-bad" data-action="reset-game">🔄 Reiniciar partida</button></div></div>' +
+        miniRanking() + '</div>' +
+      '<div class="card"><h2>📚 Preguntas y respuestas</h2>' +
+        '<details class="fold"><summary>Fase 1 · Preguntas A y respuestas (27 letras)</summary>' + docTable(['Letra', 'Pregunta', 'Respuesta'], rowsA) + '</details>' +
+        '<details class="fold"><summary>Fase 3 · Preguntas B, respuestas y pistas (27 letras)</summary>' + docTable(['Letra', 'Pregunta', 'Respuesta', 'Pista'], rowsB) + '</details>' +
+        '<details class="fold"><summary>Preguntas de cambio C1-C6 (carta «Cambio de guion»)</summary>' + docTable(['ID', 'Pregunta', 'Respuesta', 'Pista'], rowsC) + '</details>' +
+        '<details class="fold"><summary>Muerte súbita · respuestas y desempate</summary>' +
+          '<p><b>Campanada 1:</b> ' + fin.c1.correcta + ' · ' + esc(fin.c1.explicacion) + '</p>' +
+          '<p><b>Campanada 2:</b> ' + fin.c2.correcta + ' · ' + esc(fin.c2.explicacion) + '</p>' +
+          '<p><b>Campanada 3:</b> cada palabra válida y distinta vale 25 puntos (máx. 300).</p>' +
+          fin.tiebreak.reserva.map((q, i) => '<p><b>Reserva R' + (i + 1) + ':</b> ' + esc(q[0]) + ' → <b>' + esc(q[1]) + '</b>. ' + esc(q[2]) + '</p>').join('') +
+        '</details>' +
+        '<details class="fold"><summary>Letras especiales y puntuación rápida</summary>' +
+          '<ul class="note-list"><li><b>Fase 1:</b> normal +100; dorada +150 (sin rebote); bomba +200 / fallo −50 / paso −25; carbón +100 y rebote +100; rebote normal +50. Cada equipo juega 3 letras.</li>' +
+          '<li><b>Fase 2:</b> 6 retos × 50 = 300 máx. por equipo. La hoja de ruta se valida al pasar por las estaciones.</li>' +
+          '<li><b>Fase 3:</b> 2 rondas; orden de menos a más puntos; 2 cartas por equipo (de 3, se devuelve 1); una carta de caos por turno; rebote +50 (o +100 si estaba doblada); sin eliminar a nadie.</li>' +
+          '<li><b>Fase 4:</b> 100 + 200 + hasta 300; todos los equipos; si hay empate en el primer puesto, duelo de palabras y pregunta de reserva.</li></ul>' +
+          '<p class="small muted">La app calcula los puntos automáticamente en las fases 1, 3 y 4. Si un docente necesita corregir algo, usa −10/+10 en el marcador (va a «Ajuste»).</p>' +
+        '</details>' +
+      '</div>' +
+      '<div class="card"><h2>📂 Archivos del kit</h2><div class="file-list">' +
+        '<a class="file-link" href="GUIA_DOCENTE.md" target="_blank" rel="noopener"><span>📘</span> GUIA_DOCENTE.md</a>' +
+        '<a class="file-link" href="imprimibles.html" target="_blank" rel="noopener"><span>🖨️</span> imprimibles.html</a>' +
+        '<a class="file-link" href="cuadernillo-preguntas.pdf" target="_blank" rel="noopener"><span>📄</span> cuadernillo-preguntas.pdf</a>' +
+        '<a class="file-link" href="hoja-respuestas-docente.pdf" target="_blank" rel="noopener"><span>✅</span> hoja-respuestas-docente.pdf</a>' +
+        '<a class="file-link" href="cartas-caos.pdf" target="_blank" rel="noopener"><span>😈</span> cartas-caos.pdf</a>' +
+        '<a class="file-link" href="estaciones-fase2.pdf" target="_blank" rel="noopener"><span>🤣</span> estaciones-fase2.pdf</a>' +
+        '<a class="file-link" href="marcador-equipos.pdf" target="_blank" rel="noopener"><span>🏆</span> marcador-equipos.pdf</a>' +
+        '<a class="file-link" href="rubrica-observacion.pdf" target="_blank" rel="noopener"><span>📋</span> rubrica-observacion.pdf</a>' +
+      '</div></div>' +
+      '<div class="card"><h2>🧭 Cómo usar la app en 30 segundos</h2><ol class="note-list">' +
+        '<li><b>Inicio:</b> elige número de equipos, escribe sus nombres y pulsa «Aplicar equipos y empezar la Fase 1».</li>' +
+        '<li><b>Fase 1:</b> pulsa una letra del rosco, lee la pregunta, inicia el cronómetro y registra acierto, fallo o paso. La app abre el rebote y pasa el turno.</li>' +
+        '<li><b>Fase 2:</b> usa el cronómetro de 3:00, la tabla de rotación y los atajos de 0:45/0:20 para el anuncio. Al final, registra los puntos de cada equipo.</li>' +
+        '<li><b>Fase 3:</b> la app ordena de menos a más, controla rondas, letras, cartas, comodines, rebote y remontada. Las cartas se juegan físicamente y se anuncian antes de pulsar.</li>' +
+        '<li><b>Fase 4:</b> sigue las campanadas; la app oculta la secuencia, corrige y cuenta las 12 uvas. Al final muestra el podio o abre el desempate.</li>' +
+        '<li>Si refrescas la página, la partida se recupera del navegador. Para empezar con otro grupo, pulsa «Reiniciar partida».</li>' +
+      '</ol></div>';
+  }
+
+  // ------------------------------------------------------------------
+  // Acciones y listeners
+  // ------------------------------------------------------------------
+  const ACTIONS = {
+    'close-modal': closeModal,
+    'go-inicio': () => setView('inicio'),
+    'go-fase1': () => setView('fase1'),
+    'go-fase2': () => setView('fase2'),
+    'go-fase3': () => setView('fase3'),
+    'go-fase4': () => setView('fase4'),
+    'go-docente': () => setView('docente'),
+    'go-inicio-setup': () => setView('inicio'),
+    'score-adjust': (d) => {
+      const t = teamById(d.team);
+      if (!t) return;
+      const delta = Math.round(Number(d.delta) || 0);
+      addScore(d.team, 'adj', delta);
+      save(); renderScoreboard();
+    },
+    'apply-teams': () => {
+      const names = readSetupNames();
+      const anyProgress = S.teams.some(t => total(t) > 0) || !!S.f1 || !!S.f3 || !!S.f4;
+      if (anyProgress) {
+        confirmModal('Aplicar equipos y reiniciar', 'Hay una partida en curso. Si aplicas los cambios se pondrán a cero todos los puntos, las letras usadas y las fases. ¿Quieres continuar?', () => applyTeams(names), { danger: true, yesLabel: 'Sí, reiniciar y empezar' });
+      } else applyTeams(names);
+    },
+    'reset-game': () => {
+      confirmModal('Reiniciar partida', 'Se pondrán a cero todos los puntos, las fases y las letras usadas. Los nombres de los equipos se conservan. ¿Quieres empezar de nuevo?', resetGame, { danger: true, yesLabel: 'Sí, nueva partida' });
+    },
+    'toggle-sound': () => { S.sound = !S.sound; save(); renderDocente(); toast(S.sound ? 'Sonido activado.' : 'Sonido desactivado.'); },
+    // Fase 1
+    'letter-click': (d) => {
+      const letter = d.letter;
+      if (S.view === 'fase1') {
+        if (!S.f1 || S.f1.stage !== 'pick') return;
+        f1ChooseLetter(letter);
+      } else if (S.view === 'fase3') {
+        const f = S.f3;
+        if (!f) return;
+        if (f.stage === 'start') {
+          if (f.used[letter]) return;
+          f.activeLetter = letter; f.stage = 'letter';
+          save(); renderF3();
+        } else if (f.stage === 'replacement') {
+          f3ChooseReplacement(letter);
+        }
+      }
+    },
+    'f1-shuffle-specials': f1ShuffleSpecials,
+    'f1-reset': () => f1Reset(true),
+    'f1-timer': f1TimerStart,
+    'f1-answer-toggle': f1ToggleAnswer,
+    'f1-ok': () => f1Result('ok'),
+    'f1-fail': () => f1Result('fail'),
+    'f1-pass': () => f1Result('pass'),
+    'f1-rebound-timer': f1ReboundTimer,
+    'f1-rebound-hit': f1ReboundHit,
+    'f1-rebound-miss': f1ReboundMiss,
+    'f1-next': f1Next,
+    // Fase 2
+    'reto-info': (d) => f2RetoInfo(d.reto),
+    'f2-timer-3': () => startTimer(180, 'Estaciones · Ronda ' + S.f2.round, () => toast('¡Cambio de estación! Avanza a la siguiente.')),
+    'f2-timer-45': () => startTimer(45, 'Anuncio · preparación', () => toast('¡Tiempo de preparar! Ahora, a actuar.')),
+    'f2-timer-20': () => startTimer(20, 'Anuncio · actuación', () => toast('¡Fin del anuncio! Aplauso y siguiente equipo.')),
+    'f2-timer-12': () => startTimer(12, '12 uvas · 12 s', () => toast('¡Tiempo!')),
+    'f2-next-round': f2NextRound,
+    'f2-save': f2SaveScores,
+    // Fase 3
+    'f3-reset': () => f3Reset(true),
+    'f3-robo': f3Robo,
+    'f3-apagon': f3Apagon,
+    'f3-block': f3Block,
+    'f3-read': f3Read,
+    'f3-double': f3Double,
+    'f3-cambio': f3Cambio,
+    'f3-responde': f3Responde,
+    'f3-timer': f3TimerStart,
+    'f3-hint': () => { const f = S.f3; if (!f || f.stage !== 'reading') return; f.showHint = !f.showHint; save(); renderF3(); },
+    'f3-ok': () => f3Result('ok'),
+    'f3-fail': () => f3Result('fail'),
+    'f3-pass': () => f3Result('pass'),
+    'f3-rebound-timer': f3ReboundTimer,
+    'f3-rebound-hit': f3ReboundHit,
+    'f3-rebound-miss': f3ReboundMiss,
+    'f3-remontada': f3Remontada,
+    'f3-next': f3NextTurn,
+    'f3-skip': f3Skip,
+    // Fase 4
+    'f4-reset': () => f4Reset(true),
+    'f4-mem-timer': f4MemTimer,
+    'f4-hide-c1': f4HideC1,
+    'f4-show-c1': () => { const f = S.f4; if (!f) return; f.c1Hidden = false; f.c1Revealed = false; stopTimer(); save(); renderF4(); },
+    'f4-reveal-c1': () => f4Reveal('c1'),
+    'f4-reveal-c2': () => f4Reveal('c2'),
+    'f4-toggle-c1': (d) => f4ToggleAward('c1', d.team),
+    'f4-toggle-c2': (d) => f4ToggleAward('c2', d.team),
+    'f4-next': () => f4SetStep(S.f4.step + 1),
+    'f4-c2-timer': () => startTimer(25, 'Ingenio · 25 s', () => toast('¡Tiempo! Mostrad vuestras tarjetas.')),
+    'f4-uva-timer': () => { const t = f4UvaTeam(); startTimer(12, '12 uvas · ' + (t ? t.name : ''), () => toast('¡Tiempo! Cuenta las palabras válidas.')); },
+    'f4-uva-add': f4UvaAdd,
+    'f4-uva-undo': f4UvaUndo,
+    'f4-uva-next': f4UvaNext,
+    'f4-tie-timer': () => startTimer(5, 'Duelo de palabras · 5 s', () => toast('¡Tiempo!'))
+  };
+
+  function bindDynamicListeners() {
+    const countSel = $('#teamCount');
+    if (countSel) {
+      countSel.addEventListener('change', () => {
+        const names = readSetupNames();
+        setupDraft.names = names;
+        setupDraft.count = clamp(parseInt(countSel.value, 10) || 5, 4, 6);
+        while (setupDraft.names.length < setupDraft.count) setupDraft.names.push(DATA.equiposEjemplo[setupDraft.names.length] || ('Equipo ' + (setupDraft.names.length + 1)));
+        setupDraft.names = setupDraft.names.slice(0, setupDraft.count);
+        renderSetupInputs();
+      });
+    }
+    const setupTeams = $('#setupTeams');
+    if (setupTeams) {
+      setupTeams.addEventListener('input', (e) => {
+        const inp = e.target.closest('.setup-team-input');
+        if (!inp || !setupDraft) return;
+        setupDraft.names[parseInt(inp.dataset.idx, 10)] = inp.value;
+      });
+    }
+  }
+
+  function init() {
+    document.addEventListener('click', (e) => {
+      const nav = e.target.closest('[data-view]');
+      if (nav) { setView(nav.dataset.view); return; }
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const fn = ACTIONS[el.dataset.action];
+      if (fn) { e.preventDefault(); fn(el.dataset, el); }
+    });
+    $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    $('#twPause').addEventListener('click', toggleTimer);
+    $('#twReset').addEventListener('click', resetTimer);
+    $('#btnScoreToggle').addEventListener('click', () => {
+      document.body.classList.toggle('score-hidden');
+      const hidden = document.body.classList.contains('score-hidden');
+      $('#btnScoreToggle').textContent = hidden ? '🏆 Mostrar marcador' : '🏆 Ocultar marcador';
+    });
+    $('#btnFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+      else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    });
+    setView(S.view || 'inicio');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>

@@ -36,7 +36,30 @@ p{margin:.35em 0 .7em}
 a{color:var(--gold)}
 button{font-family:inherit}
 .hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .muted{color:var(--muted)}
+/* ---------- pantalla de bloqueo con PIN ---------- */
+body.locked .topbar,body.locked .layout,body.locked .timer-widget,body.locked #toast{visibility:hidden}
+.lock-screen{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;background:
+  radial-gradient(900px 480px at 15% 0%,rgba(255,200,87,.18),transparent 62%),
+  radial-gradient(800px 480px at 100% 100%,rgba(79,224,168,.13),transparent 62%),
+  linear-gradient(160deg,#071624 0%,#0d2439 55%,#102b43 100%)}
+.lock-screen.hidden{display:none}
+.lock-card{width:min(560px,100%);padding:34px 32px 26px;border-radius:28px;text-align:center;background:linear-gradient(165deg,rgba(24,60,92,.98),rgba(12,33,53,.98));border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.55);position:relative;overflow:hidden}
+.lock-card:before{content:"";position:absolute;inset:0;background:radial-gradient(380px 160px at 50% 0%,rgba(255,200,87,.16),transparent 70%);pointer-events:none}
+.lock-tree{font-size:3rem;line-height:1;margin-bottom:6px;position:relative}
+.lock-kicker{font-size:.74rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);position:relative}
+.lock-card h1{font-family:Georgia,serif;font-size:clamp(1.6rem,4vw,2.2rem);margin:8px 0 6px;color:#fff7e8;position:relative}
+.lock-sub{color:var(--muted);margin:0 0 20px;font-size:1rem;position:relative}
+.lock-form{display:flex;gap:10px;justify-content:center;align-items:stretch;position:relative}
+.lock-form input{flex:1 1 auto;min-width:0;max-width:260px;background:#081a2b;border:1.5px solid var(--line2);border-radius:16px;color:var(--text);padding:14px 16px;font-size:1.25rem;font-weight:800;letter-spacing:.12em;text-align:center;font-family:inherit;outline:none}
+.lock-form input::placeholder{color:var(--dim);font-weight:600;letter-spacing:.05em}
+.lock-form input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,200,87,.15)}
+.lock-error{min-height:1.4em;margin-top:12px;color:var(--red2);font-weight:800;font-size:.92rem}
+.lock-foot{color:var(--dim);font-size:.78rem;margin:10px 0 0;line-height:1.35}
+.lock-card.shake{animation:lockShake .3s ease}
+@keyframes lockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (max-width:520px){.lock-form{flex-direction:column;align-items:center}.lock-form input{width:100%;max-width:none}}
 .small{font-size:.86rem}
 .eyebrow{display:inline-flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:800;color:var(--gold)}
 .icon-btn{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:7px 10px;cursor:pointer;font-weight:700}
@@ -392,7 +415,23 @@ details.fold[open] summary{margin-bottom:8px;color:var(--gold2)}
 
 </style>
 </head>
-<body>
+<body class="locked">
+
+<div id="lockScreen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <div class="lock-tree" aria-hidden="true">🎄</div>
+    <div class="lock-kicker">Acceso restringido · Solo docente</div>
+    <h1 id="lockTitle">La Liga Navideña del Caos</h1>
+    <p class="lock-sub">Introduce el PIN del docente para abrir el juego.</p>
+    <form id="lockForm" class="lock-form" autocomplete="off">
+      <input id="pinInput" type="password" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="PIN" aria-label="PIN del docente">
+      <button type="submit" class="btn btn-primary btn-xl" id="pinSubmit">Entrar</button>
+    </form>
+    <div id="pinError" class="lock-error" role="alert" aria-live="assertive"></div>
+    <p class="lock-foot">Solo el docente usa esta pantalla. Al terminar la sesión, pulsa 🔒 para volver a bloquear.</p>
+  </div>
+</div>
+
 <header class="topbar">
   <div class="brand">
     <span class="brand-tree" aria-hidden="true">🎄</span>
@@ -410,6 +449,7 @@ details.fold[open] summary{margin-bottom:8px;color:var(--gold2)}
     <button type="button" class="nav-btn" data-view="docente">Docente</button>
   </nav>
   <div class="top-actions">
+    <button type="button" class="icon-btn" id="btnLock" title="Bloquear la aplicación" aria-label="Bloquear la aplicación">🔒 <span class="lbl">Bloquear</span></button>
     <button type="button" class="icon-btn" id="btnScoreToggle" title="Ocultar o mostrar el marcador">🏆 <span class="lbl">Ocultar marcador</span></button>
     <button type="button" class="icon-btn" id="btnFullscreen" title="Pantalla completa (F11)">⛶ <span class="lbl">Pantalla completa</span></button>
   </div>
@@ -461,6 +501,27 @@ window.LIGA_DATA = {"titulo":"La Liga Navideña del Caos","subtitulo":"Rosco, ri
   const COLORS = ['#ff6b7a', '#4fe0a8', '#ffc857', '#7cc8ff', '#c9b1ff', '#ff9a55'];
   const STORAGE_KEY = 'liga-navidena-caos-v1';
   const PHASE_KEYS = [1, 2, 3, 4];
+  // Acceso docente: solo se guarda el hash del PIN (no el PIN en claro).
+  // Para cambiar el PIN, hay que sustituir PIN_HASH por el hash del nuevo PIN.
+  const PIN_HASH = '001624b85c42464a';
+  const UNLOCK_KEY = 'liga-navidena-caos-unlocked';
+
+  function pinHash(str) {
+    let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(16, '0');
+  }
+  function isPublicHost() {
+    try {
+      return /(^|\.)github\.io$/i.test(location.hostname || '');
+    } catch (e) { return false; }
+  }
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -797,8 +858,9 @@ window.LIGA_DATA = {"titulo":"La Liga Navideña del Caos","subtitulo":"Rosco, ri
         '<div class="hero-actions">' +
           '<button class="btn btn-primary btn-xl" data-action="go-fase1">▶ Ir a la Fase 1</button>' +
           (anyScore ? '<button class="btn btn-ghost btn-xl" data-action="go-fase3">🔥 Continuar Fase 3</button>' : '') +
-          '<a class="btn btn-ghost btn-xl" href="GUIA_DOCENTE.md" target="_blank" rel="noopener">📘 Guía docente</a>' +
-          '<a class="btn btn-ghost btn-xl" href="imprimibles.html" target="_blank" rel="noopener">🖨️ Imprimibles</a>' +
+          (isPublicHost() ? '' :
+            '<a class="btn btn-ghost btn-xl" href="GUIA_DOCENTE.md" target="_blank" rel="noopener">📘 Guía docente</a>' +
+            '<a class="btn btn-ghost btn-xl" href="imprimibles.html" target="_blank" rel="noopener">🖨️ Imprimibles</a>') +
         '</div>' +
       '</section>' +
       '<div class="phase-grid">' + phases.map(p =>
@@ -1902,16 +1964,18 @@ window.LIGA_DATA = {"titulo":"La Liga Navideña del Caos","subtitulo":"Rosco, ri
           '<p class="small muted">La app calcula los puntos automáticamente en las fases 1, 3 y 4. Si un docente necesita corregir algo, usa −10/+10 en el marcador (va a «Ajuste»).</p>' +
         '</details>' +
       '</div>' +
-      '<div class="card"><h2>📂 Archivos del kit</h2><div class="file-list">' +
-        '<a class="file-link" href="GUIA_DOCENTE.md" target="_blank" rel="noopener"><span>📘</span> GUIA_DOCENTE.md</a>' +
-        '<a class="file-link" href="imprimibles.html" target="_blank" rel="noopener"><span>🖨️</span> imprimibles.html</a>' +
-        '<a class="file-link" href="cuadernillo-preguntas.pdf" target="_blank" rel="noopener"><span>📄</span> cuadernillo-preguntas.pdf</a>' +
-        '<a class="file-link" href="hoja-respuestas-docente.pdf" target="_blank" rel="noopener"><span>✅</span> hoja-respuestas-docente.pdf</a>' +
-        '<a class="file-link" href="cartas-caos.pdf" target="_blank" rel="noopener"><span>😈</span> cartas-caos.pdf</a>' +
-        '<a class="file-link" href="estaciones-fase2.pdf" target="_blank" rel="noopener"><span>🤣</span> estaciones-fase2.pdf</a>' +
-        '<a class="file-link" href="marcador-equipos.pdf" target="_blank" rel="noopener"><span>🏆</span> marcador-equipos.pdf</a>' +
-        '<a class="file-link" href="rubrica-observacion.pdf" target="_blank" rel="noopener"><span>📋</span> rubrica-observacion.pdf</a>' +
-      '</div></div>' +
+      (isPublicHost()
+        ? '<div class="card"><h2>📂 Materiales para imprimir</h2><p class="small muted">En la web pública solo está el juego. Los PDFs, la guía y los imprimibles están en tu carpeta local del kit y en tu Classroom privado.</p></div>'
+        : '<div class="card"><h2>📂 Archivos del kit</h2><div class="file-list">' +
+            '<a class="file-link" href="GUIA_DOCENTE.md" target="_blank" rel="noopener"><span>📘</span> GUIA_DOCENTE.md</a>' +
+            '<a class="file-link" href="imprimibles.html" target="_blank" rel="noopener"><span>🖨️</span> imprimibles.html</a>' +
+            '<a class="file-link" href="cuadernillo-preguntas.pdf" target="_blank" rel="noopener"><span>📄</span> cuadernillo-preguntas.pdf</a>' +
+            '<a class="file-link" href="hoja-respuestas-docente.pdf" target="_blank" rel="noopener"><span>✅</span> hoja-respuestas-docente.pdf</a>' +
+            '<a class="file-link" href="cartas-caos.pdf" target="_blank" rel="noopener"><span>😈</span> cartas-caos.pdf</a>' +
+            '<a class="file-link" href="estaciones-fase2.pdf" target="_blank" rel="noopener"><span>🤣</span> estaciones-fase2.pdf</a>' +
+            '<a class="file-link" href="marcador-equipos.pdf" target="_blank" rel="noopener"><span>🏆</span> marcador-equipos.pdf</a>' +
+            '<a class="file-link" href="rubrica-observacion.pdf" target="_blank" rel="noopener"><span>📋</span> rubrica-observacion.pdf</a>' +
+          '</div></div>') +
       '<div class="card"><h2>🧭 Cómo usar la app en 30 segundos</h2><ol class="note-list">' +
         '<li><b>Inicio:</b> elige número de equipos, escribe sus nombres y pulsa «Aplicar equipos y empezar la Fase 1».</li>' +
         '<li><b>Fase 1:</b> pulsa una letra del rosco, lee la pregunta, inicia el cronómetro y registra acierto, fallo o paso. La app abre el rebote y pasa el turno.</li>' +
@@ -2074,8 +2138,79 @@ window.LIGA_DATA = {"titulo":"La Liga Navideña del Caos","subtitulo":"Rosco, ri
     setView(S.view || 'inicio');
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  // ------------------------------------------------------------------
+  // Bloqueo con PIN (acceso solo docente)
+  // ------------------------------------------------------------------
+  let appStarted = false;
+
+  function isUnlocked() {
+    try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setUnlocked(value) {
+    try {
+      if (value) sessionStorage.setItem(UNLOCK_KEY, '1');
+      else sessionStorage.removeItem(UNLOCK_KEY);
+    } catch (e) { /* sin sessionStorage */ }
+  }
+  function showLockScreen() {
+    document.body.classList.add('locked');
+    const screen = $('#lockScreen');
+    if (screen) screen.classList.remove('hidden');
+    const inp = $('#pinInput');
+    if (inp) {
+      inp.value = '';
+      const err = $('#pinError');
+      if (err) err.textContent = '';
+      setTimeout(() => { try { inp.focus(); } catch (e) { /* nada */ } }, 80);
+    }
+  }
+  function hideLockScreen() {
+    document.body.classList.remove('locked');
+    const screen = $('#lockScreen');
+    if (screen) screen.classList.add('hidden');
+  }
+  function startApp() {
+    if (appStarted) return;
+    appStarted = true;
+    hideLockScreen();
+    init();
+  }
+  function tryUnlock(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const inp = $('#pinInput');
+    const err = $('#pinError');
+    const value = (inp ? inp.value : '').trim().toUpperCase();
+    if (pinHash('liga:' + value) === PIN_HASH) {
+      setUnlocked(true);
+      startApp();
+      return;
+    }
+    if (err) err.textContent = 'PIN incorrecto. Inténtalo de nuevo.';
+    const card = $('.lock-card');
+    if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    if (inp) { inp.value = ''; inp.focus(); }
+  }
+  function lockApp() {
+    setUnlocked(false);
+    stopTimer();
+    try { window.location.reload(); } catch (e) { showLockScreen(); }
+  }
+  function bindLock() {
+    const form = $('#lockForm');
+    if (form) form.addEventListener('submit', tryUnlock);
+    const inp = $('#pinInput');
+    if (inp) inp.addEventListener('input', () => { const err = $('#pinError'); if (err) err.textContent = ''; });
+    const btn = $('#btnLock');
+    if (btn) btn.addEventListener('click', lockApp);
+  }
+  function boot() {
+    bindLock();
+    if (isUnlocked()) startApp();
+    else showLockScreen();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 
 </script>

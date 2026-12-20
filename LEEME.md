@@ -2,6 +2,12 @@
 
 Juego navideño completo para **6.º de Primaria**, pensado para una sesión de **60-75 minutos**, en equipos y proyectado en la pizarra digital. Incluye rosco relámpago, circuito de 6 pruebas de risa, rosco final con cartas de caos y muerte súbita de tres campanadas. **Ocho tradiciones navideñas de Andalucía** están integradas en las preguntas, las tarjetas y las pruebas.
 
+## Enlace público del juego
+
+- Juego: https://rafaeldelahaza-creator.github.io/liga-navidena-del-caos/
+- Repositorio: https://github.com/rafaeldelahaza-creator/liga-navidena-del-caos
+- Texto para el Material de Classroom: `classroom-material.txt`
+
 ## Inicio rápido
 
 1. **Abre `index.html`** con Chrome o Edge (doble clic). No necesita Internet. Pulsa «Pantalla completa» o F11.
